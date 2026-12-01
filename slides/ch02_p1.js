@@ -334,63 +334,6 @@
     },
   });
 
-  // 10. file-tree · ~/.claude/CLAUDE.md 는 위쪽 판에 따로, my-research/ 트리는 아래쪽 판에. data/ 아래는 한 칸 더 짙은 띠로 범위를 보인다.
-  //     파일마다 오른쪽 열에 같은 흰 설명 칩(점선으로 이름과 잇는다)
-  DECK.slide({
-    id: 'c2-where', title: '둔 곳에 따라 적용 범위가 다릅니다', chapter: CH, layout: 'file-tree', theme: 'white',
-    notes: 'CLAUDE.md는 어디에 두느냐에 따라 적용 범위가 달라집니다. 홈 폴더의 .claude 안에 두면 내 컴퓨터의 모든 폴더에서 읽습니다. 연구 폴더 맨 위에 두면 그 폴더에서 읽고, 같은 폴더를 쓰는 사람과 나눌 수 있습니다. 나만 쓸 설정은 CLAUDE.local.md에 둡니다. 하위 폴더에 둔 파일은 그 폴더 일을 할 때 읽습니다.\n[출처] ' + MEM,
-    setup(el) {
-      this.hd = K.headline(el, '둔 곳에 따라 적용 범위가 다릅니다', { x: 120, y: 84, size: 76 });
-      this.pTop = K.card(el, { x: 100, y: 236, w: 1720, h: 132, r: 36, shadow: 0 });
-      this.pBot = K.card(el, { x: 100, y: 412, w: 1720, h: 580, r: 36, shadow: 0 });
-      this.band = K.card(el, { x: 236, y: 776, w: 1560, h: 192, r: 28, shadow: 0, bg: 'rgba(26,29,36,.045)' });
-      const IX = 168, IND = 84, CX = 1000;
-      const D = [
-        { name: '~/.claude/CLAUDE.md', ico: 'file', d: 0, y: 302, chip: '내 컴퓨터의 모든 폴더에서 읽습니다' },
-        { name: 'my-research/', ico: 'folder', d: 0, y: 478 },
-        { name: 'CLAUDE.md', ico: 'file', d: 1, y: 588, chip: '이 폴더에서 읽고, 함께 쓰는 사람과 나눕니다' },
-        { name: 'CLAUDE.local.md', ico: 'file', d: 1, y: 698, chip: '이 폴더에서 읽고, 나만 씁니다' },
-        { name: 'data/', ico: 'folder', d: 1, y: 822 },
-        { name: 'CLAUDE.md', ico: 'file', d: 2, y: 922, chip: 'data 폴더 일을 할 때 읽습니다' },
-      ];
-      const sv = K.svg(el);
-      this.rowsUI = D.map(r => {
-        const x = IX + r.d * IND;
-        const folder = r.ico === 'folder';
-        const row = K.text(el, `<span style="color:${folder ? 'var(--fg2)' : 'var(--fg)'};display:inline-flex">${K.icon(r.ico, { size: 44 })}</span><span class="mono" style="font-weight:${folder ? 600 : 700};color:${folder ? 'var(--fg2)' : 'var(--fg)'}">${r.name}</span>`,
-          { x, y: r.y - 32, size: 40, style: { display: 'flex', alignItems: 'center', gap: '18px', height: '64px', whiteSpace: 'nowrap' } });
-        let chip = null, lead = null;
-        if (r.chip) {
-          chip = K.chip(el, r.chip, { x: CX, y: r.y - 31, size: 32, bg: '#FFFFFF', color: 'var(--fg2)', style: { fontWeight: 650, padding: '.38em .9em' } });
-          const endX = x + row.offsetWidth + 26;
-          lead = K.path(sv, `M${endX},${r.y} L${CX - 22},${r.y}`, { stroke: 'var(--fg3)', width: 3, dash: '2 11' });
-        }
-        return { row, chip, lead, x, y: r.y, d: r.d };
-      });
-      // 들여쓰기 선(폴더 아이콘 아래에서 자식 아이콘 앞까지)
-      const branch = (pi, kids) => {
-        const p = this.rowsUI[pi], px = p.x + 22, top = p.y + 30, last = this.rowsUI[kids[kids.length - 1]].y;
-        const d = `M${px},${top} V${last - 18} Q${px},${last} ${px + 18},${last} H${p.x + IND - 14}` + kids.slice(0, -1).map(k => ` M${px},${this.rowsUI[k].y} H${p.x + IND - 14}`).join('');
-        return K.path(sv, d, { stroke: 'var(--fg3)', width: 4 });
-      };
-      this.lines = [branch(1, [2, 3, 4]), branch(4, [5])];
-    },
-    render(t) {
-      this.hd.render(t, 0.1);
-      K.rise(this.pTop, t, 0.4, { from: 0.98, blur: 0, y: 30 });
-      K.rise(this.pBot, t, 0.55, { from: 0.98, blur: 0, y: 30 });
-      K.rise(this.band, t, 1.15, { from: 0.98, blur: 0, y: 16 });
-      const T = [0.6, 0.85, 1.05, 1.17, 1.29, 1.5];
-      this.rowsUI.forEach((r, i) => {
-        K.rise(r.row, t, T[i], { y: 0, x: -24, dur: 0.5, blur: 0 });
-        if (r.lead) r.lead.render(t, T[i] + 0.25, 0.4);
-        if (r.chip) K.pop(r.chip, t, T[i] + 0.4);
-      });
-      this.lines[0].render(t, 0.98, 0.6);
-      this.lines[1].render(t, 1.42, 0.3);
-    },
-  });
-
   // 11. split · 왼쪽 4할에 제목과 두 줄 대비(흰 카드 두 장, 둥근 네모·원 표식), 오른쪽 6할은 가장자리에 닿는 장면 판.
   //     누가 쓰는지가 대비되게 「내가 씁니다」는 사람 색, 「클로드가 적습니다」는 에이전트 색. 무엇을 적는지(내가 고쳐 준 것과 좋아하는 방식)는 본문 색
   DECK.slide({

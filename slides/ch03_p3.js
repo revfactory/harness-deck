@@ -1,17 +1,15 @@
 /* 3장 파트 3 · 이것을 하네스라고 부릅니다 (deck/storyboard/ch03.md 「## 파트 ch03_p3」)
  * 이미지: assets/gen/c3_he.webp, c3_openai.png, c3_revisit.png
  * 촬영: node deck/tools/shoot.mjs --unit ch03_p3 --steps all
- *       node deck/tools/shoot.mjs --unit ch03_p3 --match 'c3-gather|c3-timeline|c3-vercel|c3-small-diff' --times 0.2,0.6,1.2,1.8,2.5,3,4,30 --steps all */
+ *       node deck/tools/shoot.mjs --unit ch03_p3 --match 'c3-gather|c3-timeline' --times 0.2,0.6,1.2,1.8,2.5,3,4,30 --steps all */
 (function () {
-  const { prog, ease, lerp, clamp, css, h, count } = DECK;
+  const { ease, lerp, clamp, css, h } = DECK;
   const CH = '3장 결과를 확인할 방법을 붙이다';
 
   // ───── 지역 부품 ─────
   const mono = (s) => `<span class="mono" style="font-size:.92em">${s}</span>`;
   // 강조 단계에서 보조 글자를 본문 색으로 밝힌다
   const brighten = (el, e) => { el.style.color = e > 0 ? `color-mix(in srgb, var(--fg) ${(e * 100).toFixed(0)}%, var(--fg2))` : ''; };
-  // K.dim 은 매 프레임 지금 opacity 에 곱한다. K.bar·K.path 처럼 등장 부품이 opacity 를 되돌리지 않는 요소는 먼저 1로 되돌린다(누적되어 사라지지 않게)
-  const resetOp = (els) => els.forEach(n => { (n.el || n).style.opacity = 1; });
 
   // 1. diagram · 가운데 작은 회색 원 「모델」을 빈 띠가 둘러싸고, 그 바깥의 넓은 회색 고리 위에 테마 카드 다섯 장(white 바탕의 --card #F4F2EE, 그림자, 색 테두리 없음)이
   //    모델 쪽에서 밀려나며 하나씩 붙는다. 고리를 넓은 띠로 그어 「모델이 아닌 부분」이 한 덩어리로 보이게 한다.
@@ -218,52 +216,6 @@
     },
   });
 
-  // 7. bars(세로) · 화면 아래 가장자리에서 막대 네 개가 왼쪽부터 솟는다(마지막 막대만 에이전트 색). 글자 열은 오른쪽:
-  //    제목 → 「56%」 문장 → 보조 한 줄(AGENTS.md 설명)은 막대가 다 자란 뒤 올라온다
-  //    (강조: 「56%」 두 줄에 형광펜, 「스킬 53%」 막대만 남기고 나머지 막대 셋과 보조 한 줄을 흐리게)
-  DECK.slide({
-    id: 'c3-vercel', title: '늘 읽히는 파일에 두자 통과율이 올랐습니다', chapter: CH, layout: 'bars', theme: 'white', steps: 1,
-    notes: '하네스를 어떻게 짜느냐에 따라서도 결과가 달라집니다. Vercel은 Next.js 16의 API를 쓰는 과제로 평가했습니다. 문서를 스킬로만 두었을 때는 문서가 없을 때와 같은 53%였고, 쓰라고 지시를 더하자 79%, 늘 읽히는 AGENTS.md에 문서 목록을 두자 100%가 되었습니다.\n[강조] 이유는 이 줄에 있습니다. 평가의 56%에서 스킬이 한 번도 불리지 않았습니다. 2장에서 본 것처럼 스킬은 설명을 보고 불리기 때문에, 불리지 않을 수도 있습니다. AGENTS.md는 클로드 코드의 CLAUDE.md와 같은 역할을 하는 파일입니다. Vercel 글도 그렇게 적었습니다.\n[출처] Vercel 「AGENTS.md outperforms skills in our agent evals」(2026-01-27), Claude Code 공식 문서 「How Claude remembers your project」, 2026-11-29 확인',
-    setup(el) {
-      const MAXH = 700, BW = 214, X0 = 120, STEP = 252;
-      const data = [['문서 없음', 53], ['스킬', 53], ['스킬 +<br>쓰라는 지시', 79], [mono('AGENTS.md') + '에<br>문서 목록', 100]];
-      this.cols = data.map(([lab, v], i) => {
-        const H = Math.round(MAXH * v / 100), x = X0 + i * STEP, last = i === data.length - 1;
-        const b = K.bar(el, { x, y: 1080 - H, w: BW, h: H, vertical: true, color: last ? 'var(--agent)' : 'var(--fg3)' });
-        b.el.style.borderRadius = '32px 32px 0 0';
-        const g = K.text(el, `<div style="font-size:32px;font-weight:700;color:var(--fg2);line-height:1.28;letter-spacing:-0.025em">${lab}</div>` +
-          `<div class="num" style="font-size:88px;font-weight:800;letter-spacing:-0.045em;line-height:1.05;margin-top:4px"><span class="v">0</span><span style="font-size:.5em;margin-left:.04em">%</span></div>`,
-          { x: x - 20, y: 0, w: BW + 40, align: 'center' });
-        css(g, { top: 'auto', bottom: (H + 22) + 'px' });
-        return { b, g, v: g.querySelector('.v'), to: v, H };
-      });
-      const TX = 1150, TW = 690;
-      this.hd = K.headline(el, '늘 읽히는<br>파일에 두자<br>통과율이 올랐습니다', { x: TX, y: 110, w: TW, size: 76, lh: 1.16 });
-      // 형광펜은 줄마다 따로 긋는다(K.marker 는 요소 아래쪽에 띠 하나를 깔아서, 두 줄 블록에 쓰면 마지막 줄에만 칠해진다)
-      this.why = K.text(el, '<span class="mk-ln" style="display:inline-block">평가의 <b>56%</b>에서 스킬이</span><br>' +
-        '<span class="mk-ln" style="display:inline-block">한 번도 불리지 않았습니다</span>', { x: TX + 2, y: 440, w: TW, size: 46, weight: 750, ls: -0.035, lh: 1.38 });
-      this.mks = [...this.why.querySelectorAll('.mk-ln')].map(n => K.marker(n));
-      this.role = K.text(el, mono('AGENTS.md') + '는 클로드 코드의<br>' + mono('CLAUDE.md') + '와 같은 역할을 하는 파일입니다', { x: TX + 4, y: 626, w: TW, size: 32, weight: 600, color: 'var(--fg2)', lh: 1.5, ls: -0.02 });
-    },
-    render(t, S) {
-      this.hd.render(t, 0.1);
-      this.cols.forEach((c, i) => {
-        const st = 0.4 + i * 0.2;
-        const p = c.b.render(t, st, 0.85);
-        css(c.g, { opacity: prog(t, st, 0.3).toFixed(3), transform: `translateY(${((1 - p) * c.H).toFixed(1)}px)` });
-        c.v.textContent = count(p, c.to, { decimals: 0 });
-      });
-      K.rise(this.why, t, 1.3);
-      K.rise(this.role, t, 1.75, { y: 20 });
-      // 강조: 근거 문장과 그 문장이 설명하는 「스킬 53%」 막대만 남긴다
-      this.mks.forEach((m, i) => m.render(S(1), 0.1 + i * 0.3));
-      const e = prog(S(1), 0, 0.45, ease.swift);
-      const rest = this.cols.filter((_, i) => i !== 1);
-      resetOp(rest.map(c => c.b));
-      K.dim([...rest.flatMap(c => [c.b.el, c.g]), this.role], e, 0.3);
-    },
-  });
-
   // 8. scene · 왼쪽 6할을 왼쪽 가장자리에 닿는 장면 판이 채우고(안쪽 오른쪽 모서리만 둥글게, 왼쪽 가장자리에서 드러남),
   //    오른쪽 4할에 제목과 세로 줄 하나로 이은 네 줄(원인 → 바꾼 것 둘 → 결과). 앞 장면 c3-he·뒤 장면 c3-revisit은 판이 오른쪽이라 이 장만 왼쪽.
   //    원인은 빈 고리, 안내 파일은 흰 원 안 파일 아이콘, 에이전트에게 맡긴 정리는 에이전트 색 원(에이전트가 하는 일), 결과는 채운 점과 가장 큰 글자
@@ -311,70 +263,6 @@
         K.pop(r.dot, t, st[i]);
         K.rise(r.tx, t, st[i] + 0.05, { y: 0, x: -24, blur: 4, dur: 0.55 });
       });
-    },
-  });
-
-  // 9. compare · 테마 카드(--card #F4F2EE) 두 장을 좌우에 두고(같은 진한 회색 머리띠, 머리띠 문구는 카드가 답하는 질문) 숫자 줄의 높이를 맞춘다.
-  //    오른쪽(이 장의 주제)을 넓게, 숫자를 가장 크게. 오른쪽 카드 맨 아래에 두 줄 비교를 위아래로 두고, 둘째 줄 앞 「≈」를
-  //    왼쪽 여백 칸에 내어 두 줄의 글머리를 맞춘다(식처럼 읽히게). 아래에 두 카드를 묶는 가로 괄호와 큰 결론 한 줄
-  //    (강조: 두 줄 비교를 함께 테두리로 두르고 나머지를 흐리게)
-  DECK.slide({
-    id: 'c3-small-diff', title: '이미 만들어진 하네스끼리는 차이가 작았습니다', chapter: CH, layout: 'compare', theme: 'white', steps: 1,
-    notes: '반대 결과도 보셔야 합니다. 2026년 10월에 나온 프리프린트는 이미 만들어진 코딩 에이전트 하네스 세 가지를 모델 일곱 개로 비교하고, 같은 조건으로 다시 돌려 보기도 했습니다. 늘 앞서는 하네스는 없었고, 차이를 잴 수 있던 비교에서 하네스 사이 차이는 2~5점 이내였습니다.\n[강조] 하네스를 바꿨을 때 결과가 달라진 과제 수가, 같은 하네스를 다시 돌렸을 때와 비슷했습니다. 다만 특정 모델과 하네스의 조합에서는 8~14점 차이가 난 예외도 있었습니다. 이것은 남이 만든 하네스끼리 비교한 결과이고, 내 일에 맞게 하네스를 고친 경우와는 다른 질문입니다.\n[출처] Liu & Han 「What Does a Harness Buy? Tokens, Mostly」(arXiv 2610.04433, 2026-10-03·v2 2026-11-18), LangChain 「Improving Deep Agents with harness engineering」(2026-02-17), 2026-11-29 확인',
-    setup(el) {
-      this.hd = K.headline(el, '이미 만들어진 하네스끼리는 차이가 작았습니다', { x: 120, y: 80, w: 1700, size: 72 });
-      // 이 장의 주제인 오른쪽 카드(이미 만든 하네스끼리 비교)를 넓게, 가장 큰 숫자를 두고, 왼쪽 카드는 앞 장의 수치를 다시 보이는 작은 카드로 둔다
-      const Y = 212, CHH = 572, HB = 118;
-      const side = (x, w, head, rows) => {
-        const card = K.card(el, { x, y: Y, w, h: CHH, pad: 0, r: 36, shadow: 2, style: { overflow: 'hidden' },
-          html: `<div style="position:absolute;left:0;right:0;top:0;height:${HB}px;background:#E4E0D8;padding:0 44px;box-sizing:border-box;display:flex;align-items:center;font-size:42px;font-weight:800;letter-spacing:-0.045em;white-space:nowrap">${head}</div>` });
-        const rs = rows.map(([html, dy, o]) => K.text(el, html, { x: x + 44, y: Y + dy, w: w - 88, ...o }));
-        return { card, rs };
-      };
-      const nw = { whiteSpace: 'nowrap' };
-      const lead = { size: 34, weight: 700, ls: -0.03, style: nw };
-      // 하네스 이름 세 개는 같은 모양의 칩으로(쉼표 목록 대신)
-      const hn = (s) => `<span style="display:inline-block;background:#FFFFFF;color:var(--fg);border-radius:999px;padding:.16em .66em;margin-right:12px">${s}</span>`;
-      const LX = 120, LW = 640, RXc = 800, RW = 1000;
-      this.L = side(LX, LW, '내 일에 맞게 고치면 나아지나?', [
-        ['LangChain', 214, lead],
-        ['<span style="color:var(--fg2)">52.8%</span><span style="color:var(--fg3);margin:0 .2em;font-weight:700">→</span>66.5%', 290, { size: 68, weight: 800, cls: 'num', ls: -0.04, lh: 1.05, style: nw }],
-      ]);
-      this.R = side(RXc, RW, '이미 만든 하네스끼리 차이가 큰가?', [
-        [hn('클로드 코드') + hn('mini-SWE-agent') + hn('OpenCode') + '<span style="color:var(--fg2)">· 모델 7개</span>', 148, { size: 28, weight: 650, ls: -0.02, style: nw }],
-        ['하네스 사이 차이를 잴 수 있던 비교에서는', 214, lead],
-        ['2~5점 이내', 266, { size: 104, weight: 800, cls: 'num', ls: -0.045, lh: 1.0, style: nw }],
-      ]);
-      // 두 줄 비교: 흰 면 하나에 두 줄을 묶고, 왼쪽 52px 칸에 「≈」(둘째 줄에만)를 두어 두 줄의 글머리를 같은 x에 맞춘다
-      const GUT = 52;
-      this.cmp = K.text(el,
-        `<div style="display:grid;grid-template-columns:${GUT}px auto;align-items:center;row-gap:4px;width:max-content;background:#FFFFFF;border-radius:24px;padding:16px 30px 16px 18px">` +
-        `<span></span><span>하네스를 바꿨을 때 결과가 달라진 과제 수</span>` +
-        `<span style="font-size:46px;font-weight:800;line-height:1;color:var(--fg);text-align:center;margin-top:-4px">≈</span><span>같은 하네스를 다시 돌렸을 때 달라진 과제 수</span></div>`,
-        { x: RXc + 44 - 18, y: Y + 400, w: RW - 88, size: 34, weight: 750, ls: -0.035, lh: 1.3, style: nw });
-      const sv = K.svg(el);
-      const BY = Y + CHH + 34, L = 120, R = 1800, M = 960;
-      this.brace = K.path(sv, `M${L},${BY - 22} L${L},${BY} L${R},${BY} L${R},${BY - 22} M${M},${BY} L${M},${BY + 24}`, { stroke: 'var(--fg3)', width: 5 });
-      this.end = K.text(el, '서로 다른 질문입니다', { x: 0, y: BY + 40, w: 1920, align: 'center', size: 84, weight: 800, ls: -0.045, lh: 1.1 });
-      // 테두리는 두 줄을 묶은 면(「≈」 칸 포함)을 두른다. 면의 폭은 글자 폭(max-content)이라 grid 요소를 재서 쓴다
-      const g = this.cmp.firstElementChild;
-      const p = K.pos(this.cmp, el);
-      this.fc = K.focus(el, { x: p.x, y: p.y, w: g.offsetWidth, h: g.offsetHeight, pad: 10, r: 32 });
-    },
-    render(t, S) {
-      this.hd.render(t, 0.1);
-      [this.L, this.R].forEach((g, k) => {
-        const st = 0.45 + k * 0.25;
-        K.rise(g.card, t, st, { from: 0.97, blur: 0, y: 40 });
-        g.rs.forEach((r, i) => K.rise(r, t, st + 0.2 + i * 0.07, { y: 20 }));
-      });
-      K.rise(this.cmp, t, 1.25, { y: 20 });
-      this.brace.render(t, 1.55, 0.6);
-      K.rise(this.end, t, 1.9, { y: 26 });
-      const e = prog(S(1), 0, 0.45, ease.swift);
-      resetOp([this.brace]);
-      K.dim([this.L.card, ...this.L.rs, ...this.R.rs, this.brace.el, this.end], e, 0.3);
-      this.fc.render(S(1), 0.05);
     },
   });
 

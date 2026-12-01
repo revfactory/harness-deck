@@ -1,12 +1,10 @@
 /* 4장 파트 2 · 어떻게 나누고, 언제 나누지 않나 (deck/storyboard/ch04.md 「## 파트 ch04_p2」)
- * c4-panel 의 터미널은 _workspace/02_design/captures/c4_03c_agent_panel.txt 의 실제 실행 화면에서 옮겼다(에이전트 목록 줄 끝의 경과 시간과 토큰 수는 지움).
  * 촬영: node deck/tools/shoot.mjs --unit ch04_p2 --steps all
- *       node deck/tools/shoot.mjs --unit ch04_p2 --match 'c4-eight-steps|c4-sessions|c4-teams-flag|c4-split-or-not' --times 0.2,0.6,1.2,1.8,2.5,3,4,30 --steps all */
+ *       node deck/tools/shoot.mjs --unit ch04_p2 --match 'c4-eight-steps|c4-sessions|c4-split-or-not' --times 0.2,0.6,1.2,1.8,2.5,3,4,30 --steps all */
 (function () {
   const { prog, ease, lerp, clamp, css, h, s } = DECK;
   const CH = '4장 일을 나눠 맡기다';
   const TEAMS = 'Claude Code 공식 문서 「Orchestrate teams of Claude Code sessions」';
-  const PARALLEL = 'Claude Code 공식 문서 「Run agents in parallel」';
   const HARNESS = 'Anthropic 「Harness design for long-running application development」(2026-03-24)';
   const RESEARCH = 'Anthropic 「How we built our multi-agent research system」(2025-06-13)';
   const CHK = '2026-11-29 확인';
@@ -40,16 +38,13 @@
   };
   // 눈 모양(읽기만). K.icon 목록에 없어 직접 그린다
   const eye = (sz, col, sw = 2.2) => `<svg class="ico" width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="${col}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12s-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3.2"/></svg>`;
-  // 켜고 끄는 스위치 모양(on=false 면 꺼짐)
-  const toggle = (on, col, w = 46) => { const hh = Math.round(w * 0.56), r = hh / 2, cx = on ? w - r : r;
-    return `<svg width="${w}" height="${hh}" viewBox="0 0 ${w} ${hh}" style="flex:none"><rect x="1.5" y="1.5" width="${w - 3}" height="${hh - 3}" rx="${r - 1.5}" fill="${on ? col : 'none'}" stroke="${col}" stroke-width="3"/><circle cx="${cx}" cy="${r}" r="${r - 6}" fill="${on ? '#fff' : col}"/></svg>`; };
   // 화면 속 글자 자리를 나타내는 둥근 막대
   const bar = (w, o = {}) => `<span style="display:block;width:${w}px;height:${o.h ?? 12}px;border-radius:${(o.h ?? 12) / 2}px;background:${o.c || 'var(--fg3)'};opacity:${o.op ?? 0.55};${o.mt != null ? `margin-top:${o.mt}px;` : ''}"></span>`;
 
   // 1. scene · 하늘색 바탕, 장면 판은 오른쪽 가장자리(전체 높이). 왼쪽 열에 문장 두 줄과 숫자 두 개를 흰 카드 하나에 묶는다
   DECK.slide({
     id: 'c4-plugin', title: '팀 만드는 일을 맡기는 플러그인이 있습니다', chapter: CH, layout: 'scene', theme: 'sky',
-    notes: '역할 파일과 스킬을 매번 손으로 만들 필요는 없습니다. 제가 공개한 하네스 플러그인은 「하네스 구성해줘」라는 요청을 받으면 내 일에 맞는 에이전트와 스킬을 만들어 줍니다. 2026년 11월 29일 기준으로 버전은 2.1.0이고, GitHub에서 별 9.4천 개를 받았습니다. 실습 4에서 설치해 봅니다.\n[출처] revfactory/harness 공개 저장소 README·CHANGELOG(2.1.0)와 GitHub 저장소 정보, ' + CHK + ' · 실습 4 실행 캡처, 2026-11-29',
+    notes: '역할 파일과 스킬을 매번 손으로 만들 필요는 없습니다. 제가 공개한 하네스 플러그인은 「하네스 구성해줘」라는 요청을 받으면 내 일에 맞는 에이전트와 스킬을 만들어 줍니다. 2026년 11월 29일 기준으로 버전은 2.1.0이고, GitHub에서 별 9.4천 개를 받았습니다.\n[출처] revfactory/harness 공개 저장소 README·CHANGELOG(2.1.0)와 GitHub 저장소 정보, ' + CHK + ' · 실습 4 실행 캡처, 2026-11-29',
     setup(el) {
       // 이미지 왼쪽은 빈 벽이므로 오른쪽 끝에 맞춰(pos 100%) 노트북과 손이 판 안에 다 들어오게 한다
       this.ph = K.photo(el, 'assets/gen/c4_plugin.webp', { x: 780, y: 0, w: 1140, h: 1080, r: '56px 0 0 56px', pos: '100% 50%' });
@@ -306,200 +301,6 @@
       });
       this.loop.render(t, 2.45, 0.6);
       K.rise(this.foot, t, 2.7, { y: 14 });
-    },
-  });
-
-  // 7. table · 위쪽 제목 + 화면 세로 가운데의 흰 카드에 세 열 표, 두 행(서브에이전트, 에이전트 팀 기능). 방법 이름 44px 굵게, 설명 36px.
-  //    이름 앞에 누가 조율하는지 보이는 작은 그림(지금 대화가 하나에게 맡기고 돌려받음 / 리더와 서로 이어진 팀원). 상태는 회색 칩과 경고 색 칩(꺼진 스위치).
-  //    강조: 「에이전트 팀 기능」 행에 테두리, 첫 행은 흐리게
-  DECK.slide({
-    id: 'c4-ways', title: '나눠 맡기는 방법에 따라 조율하는 쪽이 다릅니다', chapter: CH, layout: 'table', theme: 'paper', steps: 1,
-    notes: '2026년 11월 문서 기준으로, 클로드 코드 안에서 나눠 맡기는 방법은 여러 가지입니다. 공식 문서는 고를 때 누가 조율하는지, 일하는 쪽끼리 말해야 하는지, 같은 파일을 건드리는지를 보라고 합니다. 가장 기본은 오늘 본 서브에이전트입니다. 지금 대화가 일을 맡기고 요약을 받습니다. 하네스 플러그인이 만드는 팀도 역할 파일로 만든 서브에이전트입니다.\n[강조] 에이전트 팀 기능은 리더가 작업 목록과 메시지로 팀원을 조율하고 팀원끼리도 직접 대화하는데, 실험 기능이라 기본으로 꺼져 있습니다. 팀원들의 작업 폴더를 따로 나누지 않으므로, 같은 파일을 건드리지 않게 파일을 나눠 맡겨야 합니다. 동적 워크플로는 클로드가 쓴 스크립트가 많은 서브에이전트를 한꺼번에 돌리고, /batch는 큰 변경을 여러 서브에이전트에게 나눠 줍니다. 공식 문서는 이 밖에도 백그라운드 세션을 한 화면에서 보는 방법과 웹의 프로젝트까지 다섯 가지를 비교합니다.\n[출처] ' + PARALLEL + '·「Orchestrate teams of Claude Code sessions」·「Orchestrate subagents at scale with dynamic workflows」, ' + CHK,
-    setup(el) {
-      this.hd = K.headline(el, '나눠 맡기는 방법에 따라 조율하는 쪽이 다릅니다', { x: 120, y: 92, size: 72 });
-      const X = 120, W = 1680, C1 = 56, CN = 216, C2 = 640, C3 = 1240, HEAD = 96;
-      this.card = K.card(el, { x: X, y: 0, w: W, h: 400, pad: 0, r: 40, shadow: 2, bg: '#FFFFFF' });
-      const chip = (html, bg, col) => `<span style="display:inline-flex;align-items:center;gap:14px;background:${bg};color:${col};border-radius:999px;padding:12px 28px;font-size:32px;font-weight:750;letter-spacing:-0.02em;white-space:nowrap">${html}</span>`;
-      const rows = [
-        ['서브에이전트', '지금 대화가 맡기고 요약을 받음', chip('기본 기능', '#F0EEE9', 'var(--fg2)')],
-        ['에이전트 팀 기능', '리더가 작업 목록과 메시지로 조율,<br>팀원끼리도 대화', chip(toggle(false, 'var(--warn-text)', 50) + '실험 기능, 기본 꺼짐', 'rgba(224,54,76,.10)', 'var(--warn-text)')],
-      ];
-      // 칸의 높이를 먼저 재서 카드를 제목 아래 영역의 세로 가운데에 둔다
-      const made = rows.map(([a, b, c]) => ({
-        ca: K.text(el, a, { x: X + CN, y: 0, size: 44, weight: 800, ls: -0.04, style: { whiteSpace: 'nowrap' } }),
-        cb: K.text(el, b, { x: X + C2, y: 0, w: C3 - C2 - 40, size: 36, weight: 600, lh: 1.42, ls: -0.03 }),
-        cc: K.text(el, c, { x: X + C3, y: 0 }),
-      }));
-      const RH = made.map(m => Math.max(m.ca.offsetHeight, m.cb.offsetHeight, m.cc.offsetHeight, 112) + 92);
-      const CHh = HEAD + RH[0] + RH[1] + 8, Y = Math.round(600 - CHh / 2);
-      css(this.card, { top: Y + 'px', height: CHh + 'px' });
-      this.head = [['방법', C1], ['누가 조율하나', C2], ['상태', C3]].map(([s2, c]) => K.text(el, s2, { x: X + c, y: Y + 38, size: 26, weight: 700, color: 'var(--fg2)' }));
-      const sv = K.svg(el);
-      const L = { stroke: 'var(--fg3)', width: 4 };
-      let y = Y + HEAD;
-      this.rows2 = made.map((m, i) => {
-        const rh = RH[i], cy = y + rh / 2;
-        const rl = h('div', 'rule', el);
-        css(rl, { left: X + 40 + 'px', top: y + 'px', width: W - 80 + 'px', transformOrigin: '0 50%' });
-        [m.ca, m.cb, m.cc].forEach(e => { e.style.top = Math.round(cy - e.offsetHeight / 2) + 'px'; });
-        // 누가 조율하는지 보이는 작은 그림. 원은 모두 에이전트
-        const px = X + C1;
-        let parts;
-        if (i === 0) {
-          parts = [disc(el, px + 28, cy, 56, 'var(--agent)', '', true, false), K.path(sv, `M${px + 66},${cy - 13} L${px + 112},${cy - 13}`, { ...L, arrow: 12 }), disc(el, px + 132, cy, 30, 'var(--agent)', '', true, false), K.path(sv, `M${px + 112},${cy + 13} L${px + 66},${cy + 13}`, { ...L, arrow: 12 })];
-        } else {
-          const A = [px + 72, cy - 34], B = [px + 22, cy + 32], C = [px + 122, cy + 32];
-          const seg = (p, q, r0, r1) => { const dx = q[0] - p[0], dy = q[1] - p[1], l = Math.hypot(dx, dy); return K.path(sv, `M${p[0] + dx * r0 / l},${p[1] + dy * r0 / l} L${q[0] - dx * r1 / l},${q[1] - dy * r1 / l}`, L); };
-          parts = [disc(el, A[0], A[1], 46, 'var(--agent)', '', true, false), disc(el, B[0], B[1], 34, 'var(--agent)', '', true, false), disc(el, C[0], C[1], 34, 'var(--agent)', '', true, false), seg(A, B, 27, 21), seg(A, C, 27, 21), seg(B, C, 21, 21)];
-        }
-        const top = y;
-        y += rh;
-        return { rl, ...m, parts, top, rh };
-      });
-      const r = this.rows2[1];
-      this.fc = K.focus(el, { x: X + 22, y: r.top + 12, w: W - 44, h: r.rh - 22, pad: 0, r: 28 });
-    },
-    render(t, S) {
-      this.hd.render(t, 0.1);
-      K.rise(this.card, t, 0.45, { from: 0.97, blur: 0, y: 40 });
-      this.head.forEach((e, i) => K.rise(e, t, 0.7 + i * 0.05, { y: 12, blur: 0 }));
-      this.rows2.forEach((r, i) => {
-        const st = 0.9 + i * 0.3;
-        r.rl.style.transform = `scaleX(${prog(t, st - 0.06, 0.5, ease.swift).toFixed(4)})`;
-        r.parts.forEach((p, j) => { const at = st + j * 0.06; if (p.render) p.render(t, at + 0.1, 0.3); else K.pop(p, t, at, { f: 2.8, z: 0.6 }); });
-        K.rise(r.ca, t, st + 0.05, { y: 18 });
-        K.rise(r.cb, t, st + 0.12, { y: 18 });
-        K.rise(r.cc, t, st + 0.2, { y: 18 });
-      });
-      const e = prog(S(1), 0, 0.45, ease.swift);
-      const r0 = this.rows2[0];
-      K.dim([r0.ca, r0.cb, r0.cc, ...r0.parts.filter(p => !p.render)], e, 0.3);
-      r0.parts.filter(p => p.render).forEach(p => { p.el.style.opacity = lerp(1, 0.3, e).toFixed(3); if (p.head) p.head.style.opacity = (parseFloat(p.head.style.opacity) * lerp(1, 0.3, e)).toFixed(3); });
-      this.fc.render(S(1), 0.05);
-    },
-  });
-
-  // 8. doc · 흰 바탕. 앞 장(위쪽 제목 + 가운데 표)과 다르게 제목을 왼쪽 열에 세 줄로 세우고, 오른쪽에 설정 파일 카드를 크게 둔다.
-  //    설정 한 줄은 같은 글자를 세 줄로 나눠 38px로 키우고, 카드가 올라온 뒤 값 "1"이 쳐진다. 머리 줄 오른쪽 끝에 경고 색 칩(꺼진 스위치).
-  //    카드 아래 화면 폭의 옅은 판에, 왼쪽은 이름표 붙은 서브에이전트 하나 → 서로 이어진 셋(팀) 그림, 오른쪽은 그 설명 두 줄.
-  //    맨 아래 「하네스 플러그인」 회색 라벨과 한 줄
-  DECK.slide({
-    id: 'c4-teams-flag', title: '클로드 코드의 에이전트 팀 기능은 설정 한 줄로 켭니다', chapter: CH, layout: 'doc', theme: 'white',
-    notes: '클로드 코드의 에이전트 팀 기능을 써 보고 싶다면 설정 파일에 이 한 줄을 넣어 켭니다. 다만 2026년 11월 기준으로 실험 기능이고, 켜면 클로드가 서브에이전트를 부르면서 이름을 붙인 경우 그 서브에이전트가 팀원으로 실행되어 요청하지 않아도 팀이 만들어질 수 있다고 문서에 적혀 있습니다. 값을 0으로 바꾸면 다시 서브에이전트로 돕니다. 앞에서 본 하네스 플러그인은 이 설정 없이 동작합니다. 오늘 실습도 이 기능을 켜지 않습니다.\n[출처] ' + TEAMS + ', ' + CHK + ' · revfactory/harness 「README_KO.md」(2.1.0)',
-    setup(el) {
-      const TOP = 150, DX = 680, DW = 1120;
-      // 설정 파일 카드: 스토리보드의 설정 한 줄을 같은 글자 그대로 세 줄에 나눈다(JetBrains Mono 38px, 가장 긴 줄 45자 ≈ 1030px)
-      const k = w => `<span style="color:var(--fg)">${w}</span>`;
-      this.doc = K.doc(el, { x: DX, y: TOP, w: DW, h: 300, name: '.claude/settings.json', nameSize: 30, size: 38, bg: '#FFFFFF', lines: [
-        `${k('"env"')}: {`,
-        `  ${k('"CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS"')}: <span class="v" style="display:inline-block;width:3ch;color:var(--human-text);font-weight:700;border-radius:6px"></span>`,
-        `}`,
-      ] });
-      css(this.doc.body, { fontFamily: 'var(--mono)', whiteSpace: 'pre', padding: '30px 32px 36px', lineHeight: 1.55, fontVariantLigatures: 'none', letterSpacing: 0 });
-      css(this.doc.el.firstChild, { padding: '22px 32px' });
-      this.doc.el.style.height = 'auto';
-      this.val = this.doc.body.querySelector('.v');
-      const docH = this.doc.el.offsetHeight;
-      // 경고 색 칩: 설정 카드 머리 줄의 오른쪽 끝
-      const tabH = this.doc.el.firstChild.offsetHeight;
-      this.chip = K.text(el, `<span style="display:inline-flex;align-items:center;gap:12px;background:rgba(224,54,76,.10);color:var(--warn-text);border-radius:999px;padding:8px 24px 8px 16px">${toggle(false, 'var(--warn-text)', 42)}실험 기능 · 기본 꺼짐</span>`, { x: 0, y: 0, size: 28, weight: 750, style: { whiteSpace: 'nowrap' } });
-      css(this.chip, { left: DX + DW - 28 - this.chip.offsetWidth + 'px', top: Math.round(TOP + tabH / 2 - this.chip.offsetHeight / 2) + 'px' });
-      // 제목은 설정 카드와 같은 세로 가운데
-      this.hd = K.headline(el, '클로드 코드의<br>에이전트 팀 기능은<br>설정 한 줄로 켭니다', { x: 120, y: 0, w: 540, size: 66, lh: 1.2 });
-      this.hd.el.style.top = Math.round(TOP + docH / 2 - this.hd.el.offsetHeight / 2) + 'px';
-      // 카드 아래 화면 폭의 옅은 판: 왼쪽 그림, 오른쪽 설명 두 줄
-      const PY = TOP + docH + 72, PH = 260, MY = PY + PH / 2;
-      this.panel = K.card(el, { x: 120, y: PY, w: 1680, h: PH, pad: 0, r: 40, shadow: 0 });
-      this.sub = disc(el, 270, MY + 6, 120, 'var(--agent)');
-      this.tag = disc(el, 334, MY - 56, 64, '#FFFFFF', `<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="var(--fg)" stroke-width="2.2" stroke-linejoin="round"><path d="M3.5 12.2 11.8 3.9H20v8.2l-8.3 8.3z"/><circle cx="15.6" cy="8.4" r="1.6"/></svg>`);
-      const sv = K.svg(el);
-      this.arr = K.path(sv, `M376,${MY + 6} L486,${MY + 6}`, { stroke: 'var(--fg2)', width: 5, arrow: 18 });
-      const T = [[574, MY + 54], [722, MY + 54], [648, MY - 62]];
-      this.tl = [[0, 1], [0, 2], [1, 2]].map(([a, b]) => K.path(sv, `M${T[a][0]},${T[a][1]} L${T[b][0]},${T[b][1]}`, { stroke: 'var(--fg2)', width: 4 }));
-      this.team = T.map(([x, y]) => disc(el, x, y, 90, 'var(--agent)'));
-      this.cons = K.text(el, '켜 두면 클로드가 이름을 붙여 부른 서브에이전트가<br>팀원이 되어, 요청하지 않아도 팀이 생길 수 있습니다', { x: 860, y: 0, w: 900, size: 40, weight: 650, lh: 1.45, ls: -0.035 });
-      this.cons.style.top = Math.round(MY - this.cons.offsetHeight / 2) + 'px';
-      // 맨 아래: 하네스 플러그인(다른 것임을 회색 라벨로 밝힌다)
-      this.l2 = K.text(el, '<span style="flex:none;display:inline-flex;align-items:center;background:#ECEAE5;color:var(--fg2);border-radius:14px;padding:8px 20px;font-size:30px;font-weight:750">하네스 플러그인</span><span>v2는 이 설정 없이 동작합니다</span>',
-        { x: 120, y: PY + PH + 58, size: 40, weight: 700, ls: -0.035, style: { display: 'flex', alignItems: 'center', gap: '22px', whiteSpace: 'nowrap' } });
-    },
-    render(t) {
-      this.hd.render(t, 0.1);
-      this.doc.render(t, 0.4, { each: 0.08, y: 50 });
-      K.pop(this.chip, t, 0.8);
-      // 값 "1"이 쳐진다(칸 폭은 3글자로 고정)
-      this.val.textContent = t >= 1.4 ? '"1"' : t >= 1.28 ? '"1' : t >= 1.16 ? '"' : '';
-      const hl = prog(t, 1.4, 0.3);
-      this.val.style.background = `rgba(220,230,255,${hl.toFixed(3)})`;
-      this.val.style.boxShadow = `0 0 0 5px rgba(220,230,255,${hl.toFixed(3)})`;
-      K.rise(this.panel, t, 1.5, { from: 0.98, blur: 0, y: 30 });
-      K.pop(this.sub, t, 1.7);
-      K.pop(this.tag, t, 1.82);
-      this.arr.render(t, 1.9, 0.35);
-      this.team.forEach((d, i) => K.pop(d, t, 2.05 + i * 0.08));
-      this.tl.forEach((l, i) => l.render(t, 2.2 + i * 0.05, 0.3));
-      K.rise(this.cons, t, 1.85, { y: 20 });
-      K.rise(this.l2, t, 2.5, { y: 16 });
-    },
-  });
-
-  // 9. terminal · ink. 위 7할은 실습 4의 2단계 터미널(서브에이전트 호출 두 줄, 입력창, 상태 줄, 에이전트 목록 두 줄). 에이전트 목록 두 줄에 옅은 판을 깐다.
-  //     제목의 두 낱말을 화면에서 짚을 수 있게 터미널 오른쪽 빈 자리에 라벨 칩 「입력창」「일하는 에이전트」를 두고 점선으로 그 줄과 판에 잇는다(sf-terminal 의 라벨 칩).
-  //     아래 3할은 흰 띠: 조작 키 한 줄과 작업 목록 상태 세 칩(문서의 글 설명을 옮긴 것, 화면 모양은 그리지 않는다)
-  DECK.slide({
-    id: 'c4-panel', title: '일하는 에이전트는 입력창 아래에 한 줄씩 나옵니다', chapter: CH, layout: 'terminal', theme: 'ink',
-    notes: '실습 4에서 서브에이전트를 부른 화면입니다. 맡긴 서브에이전트가 일하는 동안 입력창 아래에 줄이 하나 생깁니다. 화살표로 골라 Enter를 누르면 그 에이전트의 대화를 열어 볼 수 있습니다. 문서에 따르면 에이전트 팀 기능을 켜면 팀원도 이 자리에 나옵니다. 서브에이전트와 같은 자리에 나오기 때문에 이 줄만 보고 팀이 만들어졌는지는 알 수 없습니다. Ctrl+T로 작업 목록을 열면 할 일이 대기, 진행 중, 완료로 나뉘어 보입니다.\n[출처] ' + TEAMS + '·「Interactive mode」·「Create custom subagents」, ' + CHK + ' · 실습 4 실행 캡처 c4_03c_agent_panel.txt(Claude Code v2.1.332), 2026-11-29',
-    setup(el) {
-      this.hd = K.headline(el, '일하는 에이전트는 입력창 아래에 한 줄씩 나옵니다', { x: 120, y: 62, size: 62 });
-      this.cd = K.code(el, { x: 120, y: 168, w: 1680, h: 'auto', title: 'lab4 — claude', size: 32, bg: 'var(--card)', blank: 0.5, lines: [
-        '⏺ writer(Write draft from notes)',
-        '  ⎿  Backgrounded agent (↓ to manage · ctrl+o to expand)', '',
-        { rule: true }, '❯ ', { rule: true },
-        { t: '  ⏵⏵ auto mode on (shift+tab to cycle) · ↓ to manage', dim: true }, '',
-        '  ⏺ main',
-        '  ◯ writer  Write draft from notes',
-      ] });
-      const R = this.cd.rows;
-      R[9].sp.innerHTML = '  <span class="ring" style="display:inline-block">◯</span> <b style="font-weight:700">writer</b>  <span style="color:var(--code-dim)">Write draft from notes</span>';
-      this.ring = R[9].sp.querySelector('.ring');
-      const a = K.pos(R[8].r, el), b = K.pos(R[9].r, el);
-      this.hi = h('div', 'a', el);
-      css(this.hi, { left: a.x - 14 + 'px', top: a.y - 8 + 'px', width: '900px', height: (b.y + b.h - a.y + 16) + 'px', borderRadius: '18px', background: 'rgba(255,255,255,.06)', border: '2px dashed rgba(242,243,245,.32)', boxSizing: 'border-box' });
-      // 라벨 칩 둘: 같은 세로줄(LX)에 두고, 입력창 줄은 ❯ 바로 뒤에서, 에이전트 목록은 옅은 판의 오른쪽 끝에서 점선을 긋는다
-      const LX = 1180, sv = K.svg(el);
-      const inpRow = K.pos(R[4].r, el), inp = K.pos(R[4].sp, el), iy = inpRow.y + inpRow.h / 2;   // ❯ 뒤의 빈 글자 칸은 높이가 없을 수 있어 세로 가운데는 줄 전체로 잰다
-      const hiR = a.x - 14 + 900, hy = (a.y - 8) + (b.y + b.h - a.y + 16) / 2;
-      const lab = (txt, x0, cy) => {
-        const chip = K.chip(el, txt, { x: LX, y: 0, size: 32, bg: 'rgba(255,255,255,.12)', color: 'var(--fg)', shadow: false, style: { fontWeight: 700 } });
-        chip.style.top = Math.round(cy - chip.offsetHeight / 2) + 'px';
-        const ln = K.path(sv, `M${x0},${cy} L${LX - 20},${cy}`, { stroke: 'rgba(242,243,245,.35)', width: 3, dash: '2 10' });
-        return { chip, ln };
-      };
-      this.labs = [lab('입력창', inp.x + inp.w + 24, iy), lab('일하는 에이전트', hiR + 14, hy)];
-      // 아래 흰 띠(밝은 바탕의 색 변수를 쓰도록 theme-white 클래스를 단다)
-      this.band = h('div', 'a theme-white', el);
-      css(this.band, { left: 0, top: '772px', width: '1920px', height: '308px', background: '#FFFFFF', borderRadius: '48px 48px 0 0', color: 'var(--fg)' });
-      const key = (k, lab) => `<span style="display:inline-flex;align-items:center;gap:16px">${K.keycap(k, { size: 30 })}<span>${lab}</span></span>`;
-      this.keys = K.text(this.band, [key('↑↓', '고르기'), key('Enter', '대화 열기'), key('Esc', '선택 풀기'), key('x', '멈추기')].join(''), { x: 120, y: 46, size: 34, weight: 700, ls: -0.03, style: { display: 'flex', alignItems: 'center', gap: '56px', whiteSpace: 'nowrap' } });
-      const st = (ico, lab) => `<span style="display:inline-flex;align-items:center;gap:14px;background:var(--card);border-radius:999px;padding:10px 26px 10px 18px">${ico}<span class="mono" style="font-weight:600">${lab}</span></span>`;
-      const ic0 = '<span style="width:24px;height:24px;border-radius:50%;border:3px solid var(--fg3);box-sizing:border-box"></span>';
-      const ic1 = '<span style="width:24px;height:24px;border-radius:50%;background:var(--agent)"></span>';
-      const ic2 = `<span style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:var(--fg)">${K.icon('check', { size: 18, color: '#fff', stroke: 3.2 })}</span>`;
-      // 괄호 없이 이름 뒤 16px에 키 칩을 붙이고, T 칩과 첫 상태 칩 사이는 48px(오른쪽 여백 28px + 줄의 간격 20px)
-      this.tasks = K.text(this.band, `<span style="color:var(--fg2);font-weight:700;margin-right:28px;display:inline-flex;align-items:center">에이전트 팀 기능의 작업 목록<span style="display:inline-flex;align-items:center;margin-left:16px">${K.keycap('Ctrl', { size: 26 })}${K.keyplus(26)}${K.keycap('T', { size: 26 })}</span></span>${st(ic0, 'pending')}${st(ic1, 'in progress')}${st(ic2, 'completed')}`,
-        { x: 120, y: 176, size: 30, weight: 600, ls: -0.02, style: { display: 'flex', alignItems: 'center', gap: '20px', whiteSpace: 'nowrap' } });
-    },
-    render(t) {
-      this.hd.render(t, 0.1);
-      this.cd.render(t, 0.35, { each: 0.08 });
-      this.hi.style.opacity = prog(t, 1.5, 0.35).toFixed(3);
-      // 일하는 중: writer 줄의 ◯ 만 작게 깜박인다
-      this.ring.style.opacity = t > 1.4 ? (0.55 + 0.45 * Math.cos((t - 1.4) * 4)).toFixed(3) : '1';
-      // 라벨: 터미널 줄이 다 나온 뒤 위에서부터
-      this.labs.forEach((L, i) => { L.ln.render(t, 1.5 + i * 0.1, 0.35); K.pop(L.chip, t, 1.62 + i * 0.1); });
-      K.rise(this.band, t, 1.8, { y: 60, blur: 0, dur: 0.6 });
-      K.rise(this.keys, t, 2.05, { y: 16, blur: 0 });
-      K.rise(this.tasks, t, 2.25, { y: 16, blur: 0 });
     },
   });
 

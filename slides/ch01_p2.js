@@ -1,17 +1,13 @@
 /* 1장 파트 2 · 멈추고, 되돌리고, 허락합니다 (deck/storyboard/ch01.md 「## 파트 ch01_p2」)
  * 터미널 화면은 _workspace/02_design/captures/ 의 실제 실행 출력에서 옮겼다(경로·요금제 표시는 지움).
  * 촬영: node deck/tools/shoot.mjs --unit ch01_p2 --steps all
- *       node deck/tools/shoot.mjs --unit ch01_p2 --match 'c1-esc|c1-rewind|c1-modes|c1-auto-default' --times 0.2,0.6,1.2,1.8,2.5,3,4,30 --steps all */
+ *       node deck/tools/shoot.mjs --unit ch01_p2 --match 'c1-esc|c1-rewind|c1-modes' --times 0.2,0.6,1.2,1.8,2.5,3,4,30 --steps all */
 (function () {
   const { prog, ease, lerp, css, h, pulse } = DECK;
   const CH = '1장 처음으로 일을 맡기다';
 
   // ───── 지역 부품 ─────
   const esc = v => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-  // K.code 의 가로줄을 실제 확인 창처럼 점선으로 바꾼다
-  const dashRule = row => css(row.r, { height: '2px', background: 'repeating-linear-gradient(90deg, rgba(233,235,240,.34) 0 12px, transparent 12px 22px)' });
-  // 상태줄의 ⏸ 표시(글꼴에 없어 시스템 글꼴의 그림 문자로 바뀌지 않도록 SVG 로 그린다)
-  const pauseIco = (sz = 0.82) => `<svg width="${sz}em" height="${sz}em" viewBox="0 0 24 24" style="vertical-align:-0.1em;margin-right:0.5em"><rect x="5.5" y="4" width="4.5" height="16" rx="1.2" fill="currentColor"/><rect x="14" y="4" width="4.5" height="16" rx="1.2" fill="currentColor"/></svg>`;
   // 키를 누르는 순간: 키가 살짝 눌렸다가 돌아온다(등장 pop 뒤에 부른다)
   const press = (el, t, hits, sp = 1) => {
     const v = pulse(t, hits, 0.16);
@@ -159,58 +155,6 @@
     },
   });
 
-  // 4. compare · paper · 흰 카드 두 장(같은 크기). 카드 머리에 판정 표식(체크·가위표 원)과 판정, 오른쪽 열에 「도구(에이전트 원) → 파일」 그림,
-  //    카드 아래쪽에 대상 파일 한 줄(두 줄 안, 두 카드 같은 높이). 카드 아래에 두 카드에 걸친 두 줄(경고 표식, 사람이 할 일 표식)
-  //    강조 클릭 없음. 본문이 다 나온 뒤 오른쪽 카드의 「명령으로만」에 형광펜을 한 번 긋는다(concept 5절 「형광펜을 쓰는 때」)
-  DECK.slide({
-    id: 'c1-not-undone', title: '명령으로만 바꾼 파일은 돌아오지 않습니다', chapter: CH, layout: 'compare', theme: 'paper',
-    notes: '되돌리기가 되는 것은 클로드가 파일 편집 도구로 고친 파일입니다. 클로드가 편집 도구로 건드린 적 없는 파일을 명령으로 지우거나 옮겼다면 되돌아오지 않습니다. 또 되돌린 파일은 통째로 예전 상태로 돌아가서, 그 사이 내가 직접 고친 내용도 사라집니다. 공식 문서도 이 기능이 git, 그러니까 파일이 바뀐 내력을 저장해 두는 도구를 대신하지 않는다고 적습니다. 그래서 중요한 폴더는 미리 복사해 두거나 git으로 기록해 두는 것이 좋습니다.\n[출처] Claude Code 공식 문서 「Checkpointing」, 2026-11-29 확인 · 실행 캡처 c1_09_rewind_options.txt(Claude Code v2.1.332), 2026-11-29',
-    setup(el) {
-      this.hd = K.headline(el, '명령으로만 바꾼 파일은 돌아오지 않습니다', { x: 120, y: 118, size: 76 });
-      // 카드 안은 두 줄 격자: 머리 줄(판정 표식·판정 … 도구 원), 본문 줄(대상 파일 … 파일)
-      const Y = 282, W = 820, H = 424;
-      const side = (x, ok, head, row, tool) => {
-        const card = K.card(el, { x, y: Y, w: W, h: H, r: 40, shadow: 1, bg: '#FFFFFF' });
-        // 머리: 판정 표식(통과는 체크, 차단은 가위표) + 판정
-        const mk = K.text(el, `<span style="display:flex;align-items:center;justify-content:center;width:84px;height:84px;border-radius:50%;background:var(--${ok ? 'ok' : 'warn'})">${K.icon(ok ? 'check' : 'x', { size: 50, color: '#fff', stroke: 3.4 })}</span>`,
-          { x: x + 56, y: Y + 58, style: { lineHeight: 0 } });
-        const hd = K.text(el, head, { x: x + 164, y: Y + 62, size: 62, weight: 800, ls: -0.045, lh: 1.2, cls: ok ? 't-ok' : 't-warn', style: { whiteSpace: 'nowrap' } });
-        // 대상 파일(두 카드 같은 높이, 두 줄). 아래 끝을 파일 칸 아래 끝에 맞춘다
-        const rw = K.text(el, row, { x: x + 60, y: Y + H - 58 - 116, size: 46, weight: 700, ls: -0.035, lh: 1.26, style: { whiteSpace: 'nowrap' } });
-        // 오른쪽 열: 어떤 도구로 바꿨는지(에이전트 원 안의 도구, 머리 줄 높이) → 파일(본문 줄 높이)
-        const cx = x + W - 140;
-        const tl = K.text(el, `<span style="display:flex;align-items:center;justify-content:center;width:100px;height:100px;border-radius:50%;background:var(--agent);box-shadow:var(--shadow-1)">${K.icon(tool, { size: 52, color: '#fff' })}</span>`,
-          { x: cx - 50, y: Y + 50, style: { lineHeight: 0 } });
-        const s = K.svg(el);
-        const ar = K.path(s, `M${cx},${Y + 166} L${cx},${Y + 220}`, { stroke: 'var(--fg3)', width: 5, arrow: 14 });
-        const fl = K.text(el, `<span style="display:flex;align-items:center;justify-content:center;width:124px;height:124px;border-radius:30px;background:var(--paper, #F7F5F0);color:var(--fg2)">${K.icon('file', { size: 66 })}</span>`,
-          { x: cx - 62, y: Y + H - 58 - 124, style: { lineHeight: 0 } });
-        return { card, mk, hd, rw, tl, ar, fl };
-      };
-      this.L = side(120, true, '되돌릴 수 있다', '클로드가 편집 도구로<br>고친 파일', 'edit');
-      this.R = side(980, false, '되돌릴 수 없다', '클로드가 <b class="hl" style="font-weight:800">명령으로만</b><br>바꾼 다른 파일', 'terminal');
-      this.hl = K.marker(this.R.rw.querySelector('.hl'));
-      this.b1 = K.text(el, `${K.mark('warn', 34)}되돌린 파일은 통째로 돌아가 그 뒤 내가 고친 내용도 사라집니다`, { x: 120, y: 774, size: 40, weight: 700, ls: -0.03 });
-      this.b2 = K.text(el, `${K.mark('human', 34)}중요한 폴더는 미리 복사해 둡니다`, { x: 120, y: 860, size: 40, weight: 700, ls: -0.03 });
-    },
-    render(t) {
-      this.hd.render(t, 0.1);
-      [this.L, this.R].forEach((g, k) => {
-        const st = 0.5 + k * 0.3;
-        K.rise(g.card, t, st, { from: 0.97, blur: 0, y: 36 });
-        K.pop(g.mk, t, st + 0.14);   // 판정 표식과 판정이 함께 나온다
-        K.rise(g.hd, t, st + 0.18, { y: 0, x: -20, blur: 0 });
-        K.pop(g.tl, t, st + 0.3);
-        g.ar.render(t, st + 0.44, 0.22);
-        K.rise(g.fl, t, st + 0.52, { y: 14, blur: 0, from: 0.94 });
-        K.rise(g.rw, t, st + 0.36, { y: 18 });
-      });
-      K.rise(this.b1, t, 1.6, { y: 22 });
-      K.rise(this.b2, t, 1.72, { y: 22 });
-      this.hl.render(t, 2.3);   // 본문이 다 나온 뒤 한 곳에만
-    },
-  });
-
   // 5. scene · sky · 이미지 판 오른쪽(앞 장면 c1-wrong-file 과 판의 쪽을 바꾼다), 왼쪽에 문장과 클로드가 묻는 말
   //    묻는 말은 클로드의 말이므로 AI 말풍선: 흰 면, 부드러운 그림자(꼬리까지 같은 그림자), 기본 글자색, 왼쪽 아래 꼬리, 문장 앞 에이전트 원 표식
   DECK.slide({
@@ -227,59 +171,6 @@
     render(t) {
       this.sc.render(t, 0);
       K.pop(this.bub, t, 1.3);   // 꼬리 쪽(왼쪽 아래)에서 커진다
-    },
-  });
-
-  // 6. terminal · white · 제목과 화면 가로 3분의 2의 어두운 확인 창을 왼쪽 여백(120)에 붙이고(실제 화면 c1_05_permission_prompt.txt),
-  //    카드 오른쪽 자리에 우리말 라벨 흰 칩을 두어 명령 줄 오른쪽 끝과 점선으로 잇는다. 라벨은 들어올 때 함께 나오고 강조 뒤에도 흐리지 않는다
-  // 강조: 실행할 명령 줄에 노란 테두리(위아래 점선과 같은 폭, 점선 자리에 겹친다), 나머지를 흐리게
-  DECK.slide({
-    id: 'c1-prompt', title: '확인 창은 무엇을 하려는지 보여 줍니다', chapter: CH, layout: 'terminal', theme: 'white', steps: 1,
-    notes: '하나하나 묻도록 설정해 두고 요약표를 부탁하자 이 창이 떴습니다. 메모 파일을 열어 보려는 명령을 그대로 보여 주고, 실행해도 되는지 묻습니다.\n[강조] 이 줄을 읽고 괜찮으면 1번, 아니면 3번을 고릅니다. 파일을 만들 때도 같은 방식으로 「summary.md를 만들까요?」라고 묻습니다.\n[출처] Claude Code 공식 문서 「Configure permissions」, 2026-11-29 확인 · 실행 캡처 c1_05_permission_prompt.txt(Claude Code v2.1.332), 2026-11-29',
-    setup(el) {
-      this.hd = K.headline(el, '확인 창은 무엇을 하려는지 보여 줍니다', { x: 120, y: 86, size: 72 });
-      this.cd = K.code(el, { x: 120, y: 220, w: 1280, h: 'auto', title: 'claude', size: 36, blank: 0.5, lines: [
-        { t: 'Bash command', bold: true },
-        'List notes and show their contents',
-        { rule: true },
-        'ls -la . notes && for f in notes/*; do echo "=== $f";',
-        '      cat "$f"; done',
-        { rule: true }, '',
-        { t: 'Do you want to proceed?', bold: true },
-        { t: '❯ 1. Yes', bold: true, color: 'var(--code-human)' },
-        '  2. Yes, and switch to auto mode',
-        '  3. No', '',
-        { t: 'Esc to cancel · Tab to amend', dim: true },
-      ] });
-      const R = this.cd.rows;
-      // 명령 줄 위아래 점선: 본문 여백보다 20px 바깥까지 늘여 노란 테두리와 같은 폭으로 둔다
-      [R[2], R[5]].forEach(r => { dashRule(r); r.r.style.margin = '14px -20px'; });
-      const a = K.pos(R[2].r, el), b = K.pos(R[5].r, el);
-      this.fc = K.focus(el, { x: a.x, y: a.y, w: a.w, h: b.y + b.h - a.y, pad: 0, r: 16, color: 'var(--mark)' });
-      this.others = R.filter((r, i) => i !== 3 && i !== 4).map(r => r.r);
-      // 우리말 라벨(흰 칩, 사람·에이전트 색 없음). 명령 줄 오른쪽 끝에서 점선으로 잇는다
-      const p3 = K.pos(R[3].sp, el), cy = p3.y + p3.h / 2;
-      // 점선이 칩의 첫 줄(이름표)에 닿도록 칩을 점선 높이에서 아래로 매단다
-      this.lab = K.text(el, '<div class="l1" style="font-size:34px;font-weight:800;color:var(--fg)">실행할 명령 그대로</div><div style="margin-top:8px;color:var(--fg2)">메모 목록을 보고<br>내용을 엽니다</div>',
-        { x: 1472, y: 0, size: 32, weight: 600, lh: 1.4, ls: -0.03,
-          style: { background: '#FFFFFF', borderRadius: '28px', padding: '22px 34px 26px', whiteSpace: 'nowrap', boxShadow: 'var(--shadow-2)', transformOrigin: '0% 20%' } });
-      const l1 = this.lab.querySelector('.l1');
-      this.lab.style.top = Math.round(cy - l1.offsetTop - l1.offsetHeight / 2) + 'px';
-      const sv = K.svg(el);   // 카드 위에 그리도록 카드 뒤에 만든다
-      this.lead = K.path(sv, `M${p3.x + p3.w + 22},${cy} L1458,${cy}`, { stroke: 'var(--fg3)', width: 4, dash: '2 11' });
-      this.pin = h('div', 'a', el);   // 점선이 시작하는 명령 줄 끝의 작은 점
-      css(this.pin, { left: (p3.x + p3.w + 12) + 'px', top: (cy - 6) + 'px', width: '12px', height: '12px', borderRadius: '50%', background: 'var(--fg3)' });
-    },
-    render(t, S) {
-      this.hd.render(t, 0.1);
-      this.cd.render(t, 0.4, { each: 0.065 });
-      K.pop(this.pin, t, 1.15);
-      this.lead.render(t, 1.2, 0.4);
-      K.rise(this.lab, t, 1.45, { y: 0, x: -24, blur: 0, from: 0.96 });
-      const e = prog(S(1), 0, 0.45, ease.swift);
-      this.hd.el.style.opacity = '';   // K.dim 의 곱이 프레임마다 쌓이지 않게 먼저 되돌린다(c1-rewind 와 같은 이유)
-      K.dim([this.hd.el, ...this.others], e);   // 라벨·점선은 흐리게 하지 않는다
-      this.fc.render(S(1), 0.05);
     },
   });
 
@@ -352,52 +243,6 @@
       if (q4 > 0) { const p = this.backPts[Math.round(q4 * 49)]; x = p[0]; y = p[1]; }
       K.pop(this.cur, t, 1.45, { base: `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)` });
       K.rise(this.aux, t, 1.55, { y: 20 });
-    },
-  });
-
-  // 8. terminal · white · 위에 첫 화면의 안내 문단과 상태줄(c1_02_first_screen_default.txt), 아래에 Shift+Tab 한 번 → ⏸ manual mode on(c1_04_shift_tab_cycle.txt)
-  DECK.slide({
-    id: 'c1-auto-default', title: '지금 버전은 auto 모드로 시작합니다', chapter: CH, layout: 'terminal', theme: 'white',
-    notes: '2026년 11월 기준 클로드 코드는 auto 모드로 시작합니다. 처음 켜면 이 안내가 나옵니다. auto 모드에서는 따로 판단하는 장치가 위험해 보이는 일을 막고 나머지는 묻지 않고 실행합니다. 그래서 앞에서 본 확인 창이 거의 뜨지 않습니다. 공식 문서도 auto 모드가 안전을 보장하지는 않는다고 적습니다. 설정이나 쓰는 모델에 따라 처음부터 manual로 시작하는 분도 있으니, 실습에서는 화면 아래가 manual mode on이 되도록 바꾸고 시작하겠습니다.\n[출처] Claude Code 공식 문서 「Permission modes」, 2026-11-29 확인 · 실행 캡처 c1_02_first_screen_default.txt, c1_04_shift_tab_cycle.txt(Claude Code v2.1.332), 2026-11-29',
-    setup(el) {
-      this.hd = K.headline(el, '지금 버전은 auto 모드로 시작합니다', { x: 120, y: 84, size: 72 });
-      const bar = s => ({ t: '▎ ' + s });
-      this.cd = K.code(el, { x: 120, y: 206, w: 1680, h: 'auto', title: 'lab1 — claude', size: 32, blank: 0.5, lines: [
-        bar("Auto mode is now Claude Code's default permission mode."),
-        bar('Auto mode lets Claude handle permission prompts automatically. Claude checks'),
-        bar('each tool call for risky actions and prompt injection before executing, runs'),
-        bar('the ones it assesses as lower-risk, and blocks the rest.'),
-        '',
-        { rule: true }, { t: '❯ Try "how does <filepath> work?"', dim: true }, { rule: true },
-        { t: '  ⏵⏵ auto mode on (shift+tab to cycle)', bold: true },
-      ] });
-      const R = this.cd.rows;
-      for (let i = 0; i < 4; i++) R[i].sp.innerHTML = `<span style="color:var(--code-dim)">▎</span> ${esc(R[i].txt.slice(2))}`;
-      this.para = R.slice(0, 4).map(r => r.r);
-      this.tail = R.slice(4).map(r => r.r);
-      // 상태줄 바로 아래에서 시작하는 변화: Shift+Tab 한 번 → manual
-      const ps = K.pos(R[8].sp, el), cardBottom = 206 + this.cd.el.offsetHeight;
-      const rowY = cardBottom + 70;
-      this.keys = K.text(el, `${K.keycap('Shift', { size: 34, w: 150 })}${K.keyplus(34)}${K.keycap('Tab', { size: 34, w: 118 })}<span style="margin-left:22px">한 번</span>`,
-        { x: ps.x - 4, y: rowY, size: 38, weight: 750, ls: -0.03, style: { display: 'flex', alignItems: 'center', transformOrigin: '0 50%' } });
-      const kw = this.keys.offsetWidth, kh = this.keys.offsetHeight, cy = rowY + kh / 2;
-      const sv = K.svg(el);
-      this.up = K.path(sv, `M${ps.x + 40},${cardBottom + 10} L${ps.x + 40},${rowY - 10}`, { stroke: 'var(--fg3)', width: 4, dash: '2 10' });
-      this.ar = K.path(sv, `M${ps.x + kw + 30},${cy} L${ps.x + kw + 150},${cy}`, { stroke: 'var(--fg3)', width: 5, arrow: true });
-      this.man = K.text(el, `${pauseIco()}manual mode on`, { x: ps.x + kw + 180, y: cy - 44, cls: 'mono', size: 40, weight: 700,
-        style: { background: 'var(--code-bg)', color: 'var(--code-fg)', borderRadius: '22px', padding: '20px 34px', whiteSpace: 'nowrap', boxShadow: 'var(--shadow-2)', lineHeight: 1.2 } });
-      this.aux = K.text(el, 'auto 모드도 안전을 보장하지는 않습니다', { x: 120, y: rowY + kh + 64, size: 38, weight: 750, ls: -0.03 });
-    },
-    render(t) {
-      this.hd.render(t, 0.1);
-      this.cd.render(t, 0.4, { each: 0.06 });
-      K.rise(this.keys, t, 1.45, { y: 18, blur: 0 });
-      this.up.render(t, 1.35, 0.3);
-      const v = pulse(t, [1.85], 0.16);
-      this.keys.style.transform += ` translateY(${(v * 6).toFixed(1)}px)`;
-      this.ar.render(t, 1.95, 0.35);
-      K.rise(this.man, t, 2.15, { y: 0, x: -26, blur: 0, from: 0.97 });
-      K.rise(this.aux, t, 2.4, { y: 20 });
     },
   });
 

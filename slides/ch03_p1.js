@@ -10,11 +10,11 @@
   const CAP = '실습 3 실행 캡처 c3_01_check_first.txt(Claude Code v2.1.332), 2026-11-29';
 
   // ───── 지역 부품 ─────
-  // 터미널 줄을 카드 폭에 맞춰 단어 단위로 끊는다(setup 에서 실제 글자 폭을 잰다). 다음 줄은 indent 로 들여 쓴다(실제 클로드 코드 출력은 2칸)
+  // 터미널 줄을 카드 폭에 맞춰 단어 단위로 끊는다(setup 에서 실제 글자 폭을 잰다. 화면 배율이 섞이지 않게 offsetWidth 로 잰다). 다음 줄은 indent 로 들여 쓴다(실제 클로드 코드 출력은 2칸)
   const termWrapper = (el, size) => {
     const m = h('span', 'mono', el);
     css(m, { position: 'absolute', left: 0, top: 0, visibility: 'hidden', whiteSpace: 'pre', fontSize: size + 'px', fontWeight: 600, fontVariantLigatures: 'none' });
-    const W = s => { m.textContent = s; return m.getBoundingClientRect().width; };
+    const W = s => { m.textContent = s; return m.offsetWidth; };
     return {
       wrap(text, max, indent = '  ') {
         const out = []; let cur = '';

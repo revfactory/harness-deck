@@ -1,7 +1,7 @@
 /* 5장 파트 1 · 팀이 커지면 생기는 일 (deck/storyboard/ch05.md 「## 파트 ch05_p1」)
  * 웹툰 컷 이미지(assets/shots/c5_webtoon_strip.jpg, 600×3049)의 컷 경계는 이미지에서 검은 띠의 위치를 재서 정했다(STRIP_CY).
  * 촬영: node deck/tools/shoot.mjs --unit ch05_p1 --steps all
- *       node deck/tools/shoot.mjs --unit ch05_p1 --match 'c5-webtoon|c5-game|c5-paper-team|c5-book-log|c5-plugin-history' --times 0.2,0.6,1.2,1.8,2.5,3,4,30 --steps all */
+ *       node deck/tools/shoot.mjs --unit ch05_p1 --match 'c5-webtoon|c5-game|c5-paper-team|c5-book-log' --times 0.2,0.6,1.2,1.8,2.5,3,4,30 --steps all */
 (function () {
   const { prog, ease, lerp, clamp, css, h, win } = DECK;
   const CH = '5장 팀을 늘리며 고쳐 가다';
@@ -10,7 +10,6 @@
   const TOWER = 'revfactory/tower-defense·tower-defense-3d 공개 저장소 README, 2026-11-29 확인 · 발표자의 이전 발표 자료(북토크)';
   const PAPER = 'revfactory/harness-paper 공개 저장소 README, 2026-11-29 확인';
   const BOOK = '『하네스 엔지니어링 with 클로드 코드』 10장(2026-06-11) · 발표자의 이전 발표 자료, 2026-11-29 확인';
-  const PLUGIN = 'revfactory/harness CHANGELOG·README_KO(2.1.0, 2026-09-26), 『하네스 엔지니어링 with 클로드 코드』 7장, Claude Code 공식 문서 「Orchestrate teams of Claude Code sessions」, 2026-11-29 확인';
   const RECORDS = '『하네스 엔지니어링 with 클로드 코드』 10장, revfactory/webtoon-harness 공개 저장소, 2026-11-29 확인';
 
   const STRIP = 'assets/shots/c5_webtoon_strip.jpg';
@@ -50,19 +49,6 @@
   };
   // 아이콘을 넣은 둥근 배지
   const badge = (ico, sz = 64, bg = 'var(--bubble)', color = 'var(--fg)') => `<span style="flex:none;display:inline-flex;align-items:center;justify-content:center;width:${sz}px;height:${sz}px;border-radius:${Math.round(sz * 0.28)}px;background:${bg};color:${color}">${K.icon(ico, { size: Math.round(sz * 0.54), color })}</span>`;
-  // 둥근 점(시간축의 지점). inner: 안에 넣을 아이콘, ring: 바탕색과 같은 바깥 띠
-  const dotEl = (el, x, y, sz, bg, inner = '', ring = 'var(--paper)', border = '') => {
-    const d = h('div', 'a', el, inner);
-    css(d, { left: x - sz / 2 + 'px', top: y - sz / 2 + 'px', width: sz + 'px', height: sz + 'px', borderRadius: '50%', background: bg, boxSizing: 'border-box',
-      border: border || 'none', boxShadow: `0 0 0 7px ${ring}`, display: 'flex', alignItems: 'center', justifyContent: 'center' });
-    return d;
-  };
-  // 경고 색 원 안의 흰 가위표(「막힌 곳」, 7월 같은 실패 지점)
-  const warnDot = (el, x, y, sz) => {
-    const d = h('div', 'a', el, K.icon('x', { size: Math.round(sz * 0.52), color: '#fff', stroke: 3.2 }));
-    css(d, { left: x - sz / 2 + 'px', top: y - sz / 2 + 'px', width: sz + 'px', height: sz + 'px', borderRadius: '50%', background: 'var(--warn)', display: 'flex', alignItems: 'center', justifyContent: 'center' });
-    return d;
-  };
   const B = (x) => `<b style="font-weight:800;color:var(--fg)">${x}</b>`;
 
   // 1. film · 5장 영상(마지막 화면은 sky 단색)
@@ -409,77 +395,6 @@
       });
       this.card.style.height = H.toFixed(1) + 'px';
       K.rise(this.foot, t, 2.5, { y: 18 });
-    },
-  });
-
-  // 9. timeline · 왼쪽 위에 흰 칩 「하네스 플러그인」, 그 아래 제목. 7월 한 줄은 큰 문장(64px)을 담은 옅은 판(앞에 큰 경고 색 가위표). 판의 가로 가운데를 시간축의 7월 자리(x 1100)에 맞추고
-  //    판 아래 꼬리에서 선이 7월 점(경고 색 가위표 원)까지 내려온다. 굵은 가로 시간축은 7월 점 앞뒤에서 끊긴다(쓰던 것이 멈추고 다시 만든 자리).
-  //    3월·4월 자리는 점 대신 단계 수만큼의 작은 네모(6개, 8개. 4월은 새로 더한 맨 앞·맨 뒤 네모만 진하게), 9월은 둥근 점. 3월·4월·9월은 축 아래 28px 한 줄씩. 날짜는 월만, 버전 번호는 노트에만
-  DECK.slide({
-    id: 'c5-plugin-history', title: '팀을 만드는 도구도 고쳐 왔습니다', chapter: CH, layout: 'timeline', theme: 'white',
-    notes: '4장에서 설치한 하네스 플러그인도 같은 방식으로 바뀌었습니다. 2026년 3월의 1.0.0은 6단계였고, 4월의 1.1.0에서 맨 앞에 지금 상태를 점검하는 단계, 맨 뒤에 운영하며 고치는 단계를 더해 8단계가 되었습니다. 1.x는 클로드 코드 실험 기능의 팀 만들기 명령을 불렀는데, 클로드 코드가 바뀌면서 그 명령이 없어졌습니다. 실험 기능은 지금도 있지만, 팀을 만드는 방식이 달라진 것입니다. 그러자 팀을 만들지 못하고 에이전트 하나로만 일하게 되었는데, 겉으로는 드러나지 않았습니다. 그래서 7월의 2.0.0에서 그 기능을 쓰지 않게 바꾸고 전부 다시 만들었습니다. 9월의 2.1.0에서는 사용량 한도나 권한 거부처럼 다시 시도해도 소용없는 실패를 구분하게 했습니다.\n[출처] ' + PLUGIN,
-    setup(el) {
-      this.chip = K.chip(el, '하네스 플러그인', { x: 120, y: 84, size: 32, bg: '#FFFFFF', style: { fontWeight: 750, transformOrigin: '0 50%' } });
-      this.hd = K.headline(el, '팀을 만드는 도구도 고쳐 왔습니다', { x: 120, y: 166, size: 68 });
-      // 7월 판: 문장 폭을 잰 뒤 판 폭을 정하고, 판 가운데를 7월 자리에 맞춘다
-      const AY = 846, X7 = (this.X7 = 1100), PY = 392, PH = 300, XS = 128, G = (this.G = 58);
-      this.panel = K.card(el, { x: 0, y: PY, w: 100, h: PH, pad: 0, r: 44, shadow: 0, bg: 'var(--card)' });
-      this.tail = h('div', 'a', el);
-      css(this.tail, { left: X7 - 26 + 'px', top: PY + PH - 1 + 'px', width: 0, height: 0, borderLeft: '26px solid transparent', borderRight: '26px solid transparent', borderTop: '28px solid var(--card)' });
-      this.m7 = K.text(el, '7월', { x: 0, y: PY + 48, size: 42, weight: 800, ls: -0.03 });
-      this.s7 = K.text(el, '쓰던 실험 기능의 명령이 없어져<br>팀을 만들지 못하게 되자, 전부 다시 만듦', { x: 0, y: PY + 110, size: 64, weight: 800, lh: 1.24, ls: -0.045, style: { whiteSpace: 'nowrap' } });
-      const W = 56 + XS + 48 + this.s7.offsetWidth + 64;
-      const L = Math.max(120, Math.min(1800 - W, Math.round(X7 - W / 2)));
-      css(this.panel, { left: L + 'px', width: W + 'px' });
-      this.m7.style.left = this.s7.style.left = L + 56 + XS + 48 + 'px';
-      this.bx = warnDot(el, L + 56 + XS / 2, PY + PH / 2, XS);
-      // 시간축: 7월 점 앞뒤로 끊긴 두 토막
-      this.axA = K.bar(el, { x: 120, y: AY - 7, w: X7 - G - 120, h: 14, r: 7, color: 'rgba(26,29,36,.16)' });
-      this.axB = K.bar(el, { x: X7 + G, y: AY - 7, w: 1800 - X7 - G, h: 14, r: 7, color: 'rgba(26,29,36,.16)' });
-      // 단계 네모 묶음(흰 바탕이 축을 가려 축 위에 얹힌 것처럼 보인다)
-      const steps = (x, n, dark) => {
-        const g = h('div', 'a', el, Array.from({ length: n }, (_, i) => `<span style="display:block;width:24px;height:24px;border-radius:7px;background:${dark(i) ? 'var(--fg)' : 'var(--fg3)'}"></span>`).join(''));
-        css(g, { left: x - 10 + 'px', top: AY - 22 + 'px', display: 'flex', gap: '7px', padding: '10px', background: '#FFFFFF', borderRadius: '14px', transformOrigin: '30px 50%' });
-        return g;
-      };
-      const lab = (html, x, right) => {
-        const l = K.text(el, html, { x: x ?? 0, y: AY + 44, size: 28, weight: 600, ls: -0.02, color: 'var(--fg2)', style: { whiteSpace: 'nowrap' } });
-        if (right) l.style.left = right - l.offsetWidth + 'px';
-        return l;
-      };
-      this.X4 = 480;
-      this.g3 = steps(130, 6, () => false);
-      this.l3 = lab(`${B('3월')} · 처음 버전은 6단계`, 130);
-      this.g4 = steps(this.X4, 8, i => i === 0 || i === 7);
-      this.l4 = lab(`${B('4월')} · 맨 앞과 맨 뒤에 단계를 더해 8단계`, this.X4);
-      this.d7 = warnDot(el, X7, AY, 76);
-      this.d7.style.boxShadow = '0 0 0 9px #FFFFFF';
-      this.d9 = dotEl(el, 1772, AY, 36, 'var(--fg)', '', '#FFFFFF');
-      this.l9 = lab(`${B('9월')} · 다시 시도해도 소용없는 실패를 구분`, null, 1800);
-      const sv = K.svg(el);
-      this.up = K.path(sv, `M${X7},${AY - 38 - 16} L${X7},${PY + PH + 34}`, { stroke: 'var(--fg3)', width: 5 });
-    },
-    render(t) {
-      K.pop(this.chip, t, 0.1);
-      this.hd.render(t, 0.2);
-      K.rise(this.panel, t, 0.5, { from: 0.97, blur: 0, y: 30 });
-      K.rise(this.tail, t, 0.5, { y: 30, blur: 0 });
-      K.pop(this.bx, t, 0.75, { f: 2.4, z: 0.5 });
-      K.rise(this.m7, t, 0.8, { y: 18 });
-      K.rise(this.s7, t, 0.9, { y: 22 });
-      // 축은 3월부터 7월 앞까지 일정한 속도로 자라고(1.1~1.8초), 7월 점이 켜진 뒤 9월까지 다시 자란다(1.92~2.3초). 축 끝이 닿는 순간 그 자리 표식이 켜진다
-      const A0 = 1.1, A1 = 1.8, B0 = 1.92, B1 = 2.3;
-      this.axA.el.style.transform = `scaleX(${prog(t, A0, A1 - A0, ease.linear).toFixed(4)})`;
-      this.axB.el.style.transform = `scaleX(${prog(t, B0, B1 - B0, ease.linear).toFixed(4)})`;
-      const at = (x) => A0 + (A1 - A0) * (x - 120) / (this.X7 - this.G - 120);
-      K.pop(this.g3, t, A0, { f: 2.6, z: 0.6 });
-      K.rise(this.l3, t, A0 + 0.1, { y: 14, dur: 0.5 });
-      K.pop(this.g4, t, at(this.X4), { f: 2.6, z: 0.6 });
-      K.rise(this.l4, t, at(this.X4) + 0.1, { y: 14, dur: 0.5 });
-      K.pop(this.d7, t, A1, { f: 2.4, z: 0.5 });
-      this.up.render(t, A1 + 0.08, 0.3);
-      K.pop(this.d9, t, B1);
-      K.rise(this.l9, t, B1 + 0.05, { y: 14, dur: 0.5 });
     },
   });
 

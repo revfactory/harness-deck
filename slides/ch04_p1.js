@@ -1,7 +1,6 @@
 /* 4장 파트 1 · 한 대화로는 벅찰 때 (deck/storyboard/ch04.md 「## 파트 ch04_p1」)
- * c4-explore 의 터미널은 _workspace/02_design/captures/c4_09_explore.txt 의 실제 실행 출력에서 옮겼다(표 아래 설명과 끝난 시간 줄은 생략).
  * 촬영: node deck/tools/shoot.mjs --unit ch04_p1 --steps all
- *       node deck/tools/shoot.mjs --unit ch04_p1 --match 'c4-subagent|c4-explore|c4-description|c4-one-vs-eight' --times 0.2,0.6,1.2,1.8,2.5,3,4,30 --steps all */
+ *       node deck/tools/shoot.mjs --unit ch04_p1 --match 'c4-subagent|c4-description|c4-one-vs-eight' --times 0.2,0.6,1.2,1.8,2.5,3,4,30 --steps all */
 (function () {
   const { prog, ease, lerp, clamp, css, h, rand } = DECK;
   const CH = '4장 일을 나눠 맡기다';
@@ -192,71 +191,24 @@
     },
   });
 
-  // 6. terminal · ink 전면. 요청 → Explore 호출 두 줄(뒤에서 일하는 동안 ⏺ 가 깜박임) → 돌아온 답 첫 문장과 상자 선 표 세 줄.
-  //    표의 한글 칸은 고정폭 글자 폭과 맞지 않아 상자 문자 대신 선을 그은 칸으로 그린다. 맨 아래 흰 보조 한 줄
-  DECK.slide({
-    id: 'c4-explore', title: '요청 한 줄로 맡길 수 있습니다', chapter: CH, layout: 'terminal', theme: 'ink',
-    notes: '서브에이전트는 따로 만들지 않아도 몇 가지가 처음부터 들어 있습니다. 폴더를 읽기만 하는 Explore에게 메모들의 한계 항목을 모아 오게 했더니, Explore는 뒤에서 따로 일했고, 끝나자 메모 세 개의 한계를 줄 번호와 함께 표로 돌려줬습니다. 그동안 지금 대화에는 다른 일을 시킬 수도 있습니다. 메모를 하나하나 연 기록은 지금 대화에 남지 않습니다.\n[출처] ' + SUB + ' · 실습 4 실행 캡처 c4_09_explore.txt(Claude Code v2.1.332), 2026-11-29',
-    setup(el) {
-      this.hd = K.headline(el, '요청 한 줄로 맡길 수 있습니다', { x: 120, y: 70, size: 68 });
-      // 답 첫 문장은 원문(110칸 창)에서 「하나씩 있어요.」 뒤에 이어지지만 첫 문장까지만 한 줄로 옮긴다
-      this.cd = K.code(el, { x: 120, y: 192, w: 1680, h: 'auto', title: 'lab4 — claude', size: 36, bg: 'var(--card)', blank: 0.5, lines: [
-        '❯ Explore 에이전트에게 notes 메모들의 한계 항목만 모아 오게 해 줘', '',
-        '⏺ Explore(Collect limitations from notes)',
-        '  ⎿  Backgrounded agent (↓ to manage · ctrl+o to expand)', '',
-        '⏺ notes 폴더에는 메모가 세 개 있고, 셋 다 9번째 줄에 "- 한계:" 항목이 하나씩 있어요.', '',
-        { t: '' },
-      ] });
-      const R = this.cd.rows;
-      // 표(상자 선): 칸마다 왼쪽 1칸 여백. 원문 화면에는 머리 행이 있으나 스토리보드 문구대로 세 줄만 둔다
-      const tr = R[7].r;
-      tr.innerHTML = ''; css(tr, { height: 'auto', overflow: 'visible', paddingTop: '4px' });
-      const ln = '2px solid rgba(166,173,187,.55)';
-      const grid = h('div', '', tr);
-      css(grid, { marginLeft: '2ch', display: 'inline-grid', gridTemplateColumns: 'auto auto', border: ln });
-      const data = [['notes/memo1.md:9', '반마다 강사가 달랐다. 발언의 질은 재지 않았다'], ['notes/memo2.md:9', '연구실이 스스로 참여를 신청했다. 비교군이 없다'], ['notes/memo3.md:9', '한 학기, 한 학교의 결과다']];
-      this.cells = data.map(([a, b], i) => [a, b].map((txt, j) => {
-        const c = h('div', '', grid);
-        c.textContent = txt;
-        css(c, { padding: '6px 1.2ch', borderTop: i ? ln : 'none', borderRight: j === 0 ? ln : 'none', whiteSpace: 'nowrap', lineHeight: 1.5 });
-        return c;
-      }));
-      this.pre2 = R[2].r.firstChild;   // Explore 호출 줄의 ⏺
-      this.chips = K.text(el, '<span style="margin-right:6px">처음부터 들어 있는 서브에이전트</span>' +
-        [['Explore', '읽기 전용 탐색'], ['Plan'], ['general-purpose']].map(([n, d]) => `<span style="display:inline-flex;align-items:center;gap:12px;background:rgba(242,243,245,.10);border-radius:999px;padding:8px 22px"><span class="mono" style="font-weight:700">${n}</span>${d ? `<span style="color:var(--fg2);font-weight:600">${d}</span>` : ''}</span>`).join('') +
-        '<span style="color:var(--fg2)">등</span>',
-        { x: 120, y: 928, size: 32, weight: 700, ls: -0.025, style: { display: 'flex', alignItems: 'center', gap: '16px', whiteSpace: 'nowrap' } });
-    },
-    render(t) {
-      this.hd.render(t, 0.1);
-      this.cd.render(t, 0.35, { each: 0.08 });
-      // 줄 시각을 실제 흐름에 맞춰 다시 정한다: 호출 두 줄 → (뒤에서 일하는 동안) → 답과 표
-      const R = this.cd.rows;
-      const at = { 1: 1.65, 2: 1.7, 3: 1.85, 4: 2.6, 5: 2.65, 6: 2.75, 7: 2.8 };
-      for (const i in at) R[i].r.style.opacity = prog(t, at[i], 0.3).toFixed(3);
-      this.cells.forEach((row, i) => row.forEach(c => (c.style.opacity = prog(t, 2.85 + i * 0.1, 0.3).toFixed(3))));
-      const working = t > 1.95 && t < 2.6;
-      this.pre2.style.opacity = working ? (0.25 + 0.75 * (0.5 + 0.5 * Math.cos((t - 1.95) * 9))).toFixed(3) : 1;
-      K.rise(this.chips, t, 3.2, { y: 20, blur: 0 });
-    },
-  });
-
   // 7. doc · 실습 4의 1단계에서 만든 실제 writer.md(captures/c4_02b_writer.md)를 흰 문서 카드 하나에 옮긴다.
-  //    앞 두 장(c4-subagent, c4-explore)과 뒤 장(c4-description)이 모두 「왼쪽 위 제목 + 아래 본문」이라, 이 장은 제목을 왼쪽 열에 세 줄로 크게 두고
-  //    문서 카드를 오른쪽에 세로로 길게 세운다(같은 틀이 네 장 이어지지 않게).
+  //    앞 장(c4-subagent)과 뒤 장(c4-description)이 모두 「왼쪽 위 제목 + 아래 본문」이라, 이 장은 제목을 왼쪽 열에 세 줄로 크게 두고
+  //    문서 카드를 오른쪽에 세로로 길게 세운다(같은 틀이 세 장 이어지지 않게).
   //    머리말 세 줄을 --- 로 감싸고, 본문은 두 줄만 남기고 사이와 끝을 흐린 … 로 줄인다(터미널 글꼴 34px).
   //    name·description 두 줄의 키에만 사람 색 밑줄이 그어진다(사람이 꼭 적는 것). 카드 아래 보조 한 줄의 같은 두 낱말에도 같은 밑줄.
-  //    설명 칩, 지시선, 회색 막대 견본은 두지 않는다
+  //    설명 칩, 지시선, 회색 막대 견본은 두지 않는다.
+  //    카드 머리줄의 파일 경로는 크게(42px) 두고, .claude/ 는 흐리게, agents/writer.md 는 에이전트 색 굵은 글자에 옅은 에이전트 색 형광펜(사용자 요청 2026-12-01)
   DECK.slide({
     id: 'c4-agent-file', title: '역할은 파일 한 장으로 정합니다', chapter: CH, layout: 'doc', theme: 'white',
-    notes: '내 일에 맞는 서브에이전트는 파일 한 장으로 만듭니다. 실습 4에서 만들 writer 역할 파일입니다. 맨 위 머리말에 이름과, 언제 이 역할에게 맡길지를 적는 설명이 필수입니다. 쓸 도구와 모델은 골라서 적는데, 이 파일은 도구만 적었습니다. 그 아래에 이 역할이 따를 지시를 씁니다. 이 폴더에서만 쓰려면 폴더 안의 .claude/agents에, 모든 폴더에서 쓰려면 내 홈 폴더의 .claude/agents에 둡니다.\n[출처] ' + SUB + ' · 실습 4에서 만든 역할 파일 c4_02b_writer.md, 2026-11-29',
+    notes: '내 일에 맞는 서브에이전트는 파일 한 장으로 만듭니다. 글을 쓰는 writer 역할 파일입니다. 맨 위 머리말에 이름과, 언제 이 역할에게 맡길지를 적는 설명이 필수입니다. 쓸 도구와 모델은 골라서 적는데, 이 파일은 도구만 적었습니다. 그 아래에 이 역할이 따를 지시를 씁니다. 이 폴더에서만 쓰려면 폴더 안의 .claude/agents에, 모든 폴더에서 쓰려면 내 홈 폴더의 .claude/agents에 둡니다.\n[출처] ' + SUB + ' · 실습 4에서 만든 역할 파일 c4_02b_writer.md, 2026-11-29',
     setup(el) {
       const CX = 640, CW = 1160;
       // 사람 색 밑줄을 붙일 낱말(밑줄은 render 에서 왼쪽부터 그어진다)
       const ul = (w, th = 6, off = 2) => `<span class="ulw" style="position:relative;display:inline-block;text-indent:0">${w}<i class="ul" style="position:absolute;left:-2px;right:-2px;bottom:${off}px;height:${th}px;border-radius:${th / 2}px;background:var(--human);transform:scaleX(0);transform-origin:0 50%"></i></span>`;
       const dim = s => `<span style="color:var(--fg2);font-weight:500">${s}</span>`;
       const key = (k, mark) => `<span style="font-weight:700">${mark ? ul(k) : k}</span>${dim(':')} `;
-      this.doc = K.doc(el, { x: CX, y: 0, w: CW, h: 600, name: '.claude/agents/writer.md', nameSize: 34, size: 34, bg: '#FFFFFF', lines: [
+      const path = `<span style="color:var(--fg2);font-weight:600">.claude/</span><span class="aw t-agent" style="font-weight:800">agents/writer.md</span>`;
+      this.doc = K.doc(el, { x: CX, y: 0, w: CW, h: 600, name: path, nameSize: 42, size: 34, bg: '#FFFFFF', lines: [
         dim('---'),
         key('name', true) + 'writer',
         key('description', true) + 'notes/ 의 메모 세 개(memo1~3.md)를 바탕으로 연구 동향 한 단락을 써서 draft.md에 저장한다. 초안 작성이나 리뷰 반영 후 다시 쓸 때 사용.',
@@ -276,6 +228,7 @@
       [0, 4, 7, 9].forEach(i => { this.doc.rows[i].style.lineHeight = 1.25; });   // --- 와 … 줄은 낮게
       this.doc.el.style.height = 'auto';
       this.uls = [...this.doc.el.querySelectorAll('.ul')];
+      this.pathMark = K.marker(this.doc.el.querySelector('.aw'), { color: 'var(--agent-soft)', h: 0.62, bottom: 0.0 });
       // 카드 아래 보조 한 줄. name·description 에 같은 밑줄
       this.foot = K.text(el, `${ul('<span class="mono" style="color:var(--fg)">name</span>', 5, -2)}과 ${ul('<span class="mono" style="color:var(--fg)">description</span>', 5, -2)}은 꼭 적고, <span class="mono" style="color:var(--fg)">tools</span>와 <span class="mono" style="color:var(--fg)">model</span>은 골라서 적습니다`,
         { x: CX + 2, y: 0, size: 36, weight: 650, ls: -0.025, color: 'var(--fg2)', style: { whiteSpace: 'nowrap' } });
@@ -292,6 +245,7 @@
     render(t) {
       this.hd.render(t, 0.1);
       this.doc.render(t, 0.4, { each: 0.07, y: 50 });
+      this.pathMark.render(t, 1.1);
       this.uls.forEach((u, i) => { u.style.transform = `scaleX(${prog(t, 1.55 + i * 0.14, 0.45, ease.swift).toFixed(4)})`; });
       K.rise(this.foot, t, 1.95, { y: 20 });
       this.fuls.forEach((u, i) => { u.style.transform = `scaleX(${prog(t, 2.4 + i * 0.12, 0.4, ease.swift).toFixed(4)})`; });
@@ -377,10 +331,10 @@
   //    문서 아이콘 대신 장면 일러스트(책상 위 종이) 한 장을 같은 배율로 잘라 두 카드에 나눠 넣는다: 왼쪽은 종이 한 장, 오른쪽은 목차와 여덟 장.
   //    오른쪽은 왼쪽부터 드러나 종이가 차례로 보인다. 강조 클릭 없음
   DECK.slide({
-    id: 'c4-one-vs-eight', title: '같은 한 줄 요청이 한 편과 여덟 편으로 갈렸습니다', chapter: CH, layout: 'compare', theme: 'white',
-    notes: '나누면 무엇이 달라지는지 보여 주는 실험입니다. 제가 공개한 저장소에 있는 비교인데, 같은 한 줄 요청을 두 번 돌렸습니다. 팀 없이 돌리면 출처 없는 요약 문서가 한 편 나왔습니다. 역할 셋과 스킬 셋을 먼저 구성한 뒤 돌리면 정해진 형식의 여덟 편과 목차가 나왔고, 편마다 공식 문서 주소와 설정 예시가 붙었습니다.\n[출처] ' + ABTEST,
+    id: 'c4-one-vs-eight', title: '같은 한 줄 요청이 한 개 세션과 8개 세션으로 달라집니다', chapter: CH, layout: 'compare', theme: 'white',
+    notes: '나누면 무엇이 달라지는지 보여 주는 실험입니다. 제가 공개한 저장소에 있는 비교인데, 같은 한 줄 요청을 두 번 돌렸습니다. 팀 없이 돌리면 세션 한 개에서 출처 없는 요약 문서가 나왔습니다. 역할 셋과 스킬 셋을 먼저 구성한 뒤 돌리면 세션 8개가 정해진 형식의 문서와 목차를 만들었고, 문서마다 공식 문서 주소와 설정 예시가 붙었습니다.\n[출처] ' + ABTEST,
     setup(el) {
-      this.hd = K.headline(el, '같은 한 줄 요청이 한 편과 여덟 편으로 갈렸습니다', { x: 120, y: 58, size: 64 });
+      this.hd = K.headline(el, '같은 한 줄 요청이 한 개 세션과 8개 세션으로 달라집니다', { x: 120, y: 58, size: 64 });
       this.req = K.text(el, '「claude code 사용 팁 정리해주세요」', { x: 0, y: 160, size: 42, weight: 700, ls: -0.03,
         style: { background: 'var(--card)', borderRadius: '999px', padding: '12px 40px', whiteSpace: 'nowrap' } });
       this.req.style.left = Math.round(960 - this.req.offsetWidth / 2) + 'px';
@@ -395,10 +349,10 @@
       this.iL = plate(el, IMG, { x: XL + CW / 2 - wl / 2, y: IY, w: wl, h: IH, r: '20px', crop: { x: 10, y: 316, w: 330 } });
       this.iR = plate(el, IMG, { x: XR + CW / 2 - wr / 2, y: IY, w: wr, h: IH, r: '20px', crop: { x: 335, y: 316, w: 1190 } });
       const TY = IY + IH + 26;
-      this.tL = K.text(el, '출처 없는 요약 문서 1편', { x: 0, y: TY, size: 38, weight: 750, ls: -0.035, style: { whiteSpace: 'nowrap' } });
+      this.tL = K.text(el, '1개 세션 · 출처 없는 요약 문서', { x: 0, y: TY, size: 38, weight: 750, ls: -0.035, style: { whiteSpace: 'nowrap' } });
       this.tL.style.left = Math.round(XL + CW / 2 - this.tL.offsetWidth / 2) + 'px';
-      this.tR1 = K.text(el, '상황·방법·예시·주의점 형식의 8편과 목차', { x: XR + 41, y: TY, size: 38, weight: 750, ls: -0.035, style: { whiteSpace: 'nowrap' } });
-      this.tR2 = K.text(el, '각 편에 공식 문서 주소와 설정 예시', { x: XR + 41, y: TY + 58, size: 32, weight: 600, ls: -0.025, color: 'var(--fg2)', style: { whiteSpace: 'nowrap' } });
+      this.tR1 = K.text(el, '8개 세션 · 형식을 맞춘 문서와 목차', { x: XR + 41, y: TY, size: 38, weight: 750, ls: -0.035, style: { whiteSpace: 'nowrap' } });
+      this.tR2 = K.text(el, '문서마다 상황·방법·예시·주의점, 공식 문서 주소, 설정 예시', { x: XR + 41, y: TY + 58, size: 32, weight: 600, ls: -0.025, color: 'var(--fg2)', style: { whiteSpace: 'nowrap' } });
     },
     render(t, S) {
       this.hd.render(t, 0.1);
@@ -417,7 +371,7 @@
   //     원마다 이름표는 오른쪽, 스킬 칩(회색 테두리)은 원 아래에 짧은 선으로 붙인다. 한 원이 일을 마치면 결과 종이가 화살표를 따라 다음 원으로 넘어간다
   DECK.slide({
     id: 'c4-tip-team', title: '그 팀은 셋이 나눠 맡았습니다', chapter: CH, layout: 'node-graph', theme: 'paper',
-    notes: '여덟 편을 만든 팀의 구성입니다. 팁을 모으는 역할, 형식에 맞춰 쓰는 역할, 목차를 만들고 정리하는 역할이 있고, 각자 쓰는 스킬이 하나씩 있습니다. 2장의 스킬과 오늘 본 서브에이전트를 묶은 것입니다.\n[출처] ' + ABTEST,
+    notes: '세션 8개로 문서를 만든 팀의 구성입니다. 팁을 모으는 역할, 형식에 맞춰 쓰는 역할, 목차를 만들고 정리하는 역할이 있고, 각자 쓰는 스킬이 하나씩 있습니다. 2장의 스킬과 오늘 본 서브에이전트를 묶은 것입니다.\n[출처] ' + ABTEST,
     setup(el) {
       this.hd = K.headline(el, '그 팀은<br>셋이 나눠<br>맡았습니다', { x: 120, y: 360, w: 540, size: 104, lh: 1.14 });
       const SZ = 176, P = [[720, 240], [1020, 535], [1320, 830]];
@@ -467,7 +421,7 @@
   //     세 묶음을 화면 세로 가운데에 모으고, 보조 줄의 「에이전트 팀 기능」은 기본 글자색 굵게 두어 큰 낱말과 다른 이름임이 보이게 한다
   DECK.slide({
     id: 'c4-team-term', title: '역할을 나눈 에이전트 묶음을 에이전트 팀이라고 부릅니다', chapter: CH, layout: 'statement', theme: 'peach',
-    notes: '이 강의에서는 이렇게 역할을 나눈 여러 에이전트와 그 절차를 에이전트 팀이라고 부르겠습니다. 강의 제목의 에이전트팀도 이 뜻입니다. 한 가지 주의할 것이 있습니다. 클로드 코드에는 같은 이름의 실험 기능이 있고, 2026년 11월 기준으로 기본은 꺼져 있습니다. 이 강의에서는 그 기능을 「에이전트 팀 기능」이라고 구분해 부르고, 잠시 뒤에 따로 보겠습니다.\n[출처] ' + TEAMS,
+    notes: '이 강의에서는 이렇게 역할을 나눈 여러 에이전트와 그 절차를 에이전트 팀이라고 부르겠습니다. 강의 제목의 에이전트팀도 이 뜻입니다. 한 가지 주의할 것이 있습니다. 클로드 코드에는 같은 이름의 실험 기능이 있고, 2026년 11월 기준으로 기본은 꺼져 있습니다. 이 강의에서는 그 기능을 「에이전트 팀 기능」이라고 구분해 부르겠습니다.\n[출처] ' + TEAMS,
     setup(el) {
       this.h1 = K.headline(el, '역할을 나눈 에이전트와 그 절차를', { x: 120, y: 0, w: 1700, size: 84, lh: 1.15, color: 'var(--fg2)' });
       this.h2 = K.headline(el, '<b class="t-agent">에이전트 팀</b>이라고<br>부르겠습니다', { x: 116, y: 0, w: 1720, size: 188, lh: 1.12 });

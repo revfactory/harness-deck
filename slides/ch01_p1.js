@@ -1,17 +1,14 @@
 /* 1장 파트 1 · 폴더에서 직접 읽습니다 (deck/storyboard/ch01.md 「## 파트 ch01_p1」)
  * 터미널 화면은 _workspace/02_design/captures/ 의 실제 실행 출력에서 옮겼다(경로는 /…/lab1, 요금제 표시는 지움).
  * 촬영: node deck/tools/shoot.mjs --unit ch01_p1 --steps all
- *       node deck/tools/shoot.mjs --unit ch01_p1 --match 'c1-ask|c1-behind|c1-loop' --times 0.2,0.6,1.2,1.8,2.5,3,4,30 --steps all */
+ *       node deck/tools/shoot.mjs --unit ch01_p1 --match 'c1-ask|c1-loop' --times 0.2,0.6,1.2,1.8,2.5,3,4,30 --steps all */
 (function () {
-  const { prog, ease, lerp, clamp, css, h } = DECK;
+  const { prog, ease, clamp, css, h } = DECK;
   const CH = '1장 처음으로 일을 맡기다';
   const PARTS = ['처음으로 맡기기', '설명을 파일로', '확인 방법 붙이기', '나눠 맡기기', '팀 키우기', '이 강의 자료'];
 
   // ───── 지역 부품 ─────
   // 키 칩·터미널 칩은 공용 부품(K.keycap, K.termChip)으로 옮겼다.
-  // K.code 카드 높이를 내용 + extra px 로 맞춘다. c1-first-screen 은 아래 여백(extra)이 있는 화면으로 유지 판정을 받아
-  // h: 'auto'(여백 없음)로 바꾸지 않고 이 함수를 그대로 쓴다
-  const fitCode = (cd, extra = 10) => { cd.body.style.fontVariantLigatures = 'none'; cd.el.style.height = (60 + cd.body.offsetHeight + extra) + 'px'; };
 
   // 1. film · 1장 영상
   K.film({
@@ -40,124 +37,6 @@
         sub: '논문 메모 세 개와<br>설문 자료 하나가 든 폴더입니다' });
     },
     render(t) { this.sc.render(t, 0); },
-  });
-
-  // 4. checklist · 체크 칸이 위에서부터 차례로. Esc 줄만 화면 폭 가득한 판에 큰 키로 둔다(이 장에서 가장 자주 쓸 키)
-  DECK.slide({
-    id: 'c1-terminal-basics', title: '터미널이 처음이라면 네 가지만 기억하세요', chapter: CH, layout: 'checklist', theme: 'white',
-    notes: '터미널이 낯선 분도 이 네 가지면 충분합니다. 터미널에서는 마우스로 누를 수 없어서 화살표 키로 고르고 Enter로 정합니다. 특히 Esc는 오늘 몇 번이고 다시 나옵니다. 클로드가 일하는 중에 언제든 멈추는 키입니다.\n[출처] Claude Code 공식 문서 「Terminal guide for new users」, 2026-11-29 확인',
-    setup(el) {
-      this.hd = K.headline(el, '터미널이 처음이라면 네 가지만 기억하세요', { x: 120, y: 100, size: 76 });
-      // 키 칸은 가운데 정렬, 폭은 줄마다 다르게 잡아 네 문장의 시작 x 를 맞춘다(x 626 안팎)
-      const row = (keys, txt, kw) => `<div style="display:flex;align-items:center;gap:40px"><div style="flex:none;width:${kw}px;display:flex;align-items:center;justify-content:center;gap:14px">${keys}</div><div>${txt}</div></div>`;
-      const one = (html, y, size, extra = {}) => {
-        const c = K.checks(el, [html], { x: 150, y, w: 1640, size, gap: 0, ...extra });
-        css(c.rows[0].r, { alignItems: 'center', marginBottom: '0px' }); c.rows[0].box.style.marginTop = '0px';
-        return c;
-      };
-      this.band = K.card(el, { x: 100, y: 530, w: 1720, h: 260, r: 44, shadow: 0, bg: 'var(--card)' });
-      this.r = [
-        one(row(K.keycap('↑', { size: 36 }) + K.keycap('↓', { size: 36 }), '클릭 대신 화살표 키로 움직입니다', 365), 258, 42),
-        one(row(K.keycap('Enter', { size: 36, w: 180 }), '다 쓰면 Enter를 눌러 보냅니다', 365), 398, 42),
-        one(row(K.keycap('Esc', { size: 92, w: 340, bg: '#FFFFFF', cls: 'esc-key' }), '일하는 중에는 <b style="font-weight:800">Esc</b>를 눌러 멈춥니다', 340), 562, 56, { weight: 750 }),
-        one(row(K.keycap('/help', { size: 36, w: 180 }), '<span class="mono" style="font-weight:700">/help</span> 를 치면 명령 목록이 나옵니다', 365), 856, 42),
-      ];
-      this.escKey = el.querySelector('.esc-key');
-    },
-    render(t) {
-      this.hd.render(t, 0.1);
-      const T = [0.55, 0.72, 0.98, 1.3];
-      K.rise(this.band, t, 0.88, { from: 0.98, blur: 0, y: 30 });
-      this.r.forEach((c, i) => c.render(t, T[i]));
-      K.pop(this.escKey, t, 1.12, { f: 2.4, z: 0.55 });
-    },
-  });
-
-  // 5. split · 왼쪽 열에 제목과 키 조작 안내, 오른쪽에 신뢰 확인 창(실제 화면 c1_01_trust.txt).
-  // ❯ 는 실제 기본 선택인 「No, exit」에 있다가, 안내 문구가 나온 뒤 안내 속 ↓ 키가 눌리는 시각(TM)에 한 칸 내려온다.
-  // ❯ 는 사람이 고르는 선택이라 터미널의 사람 색(--code-human)으로 두고, 내려온 뒤 창 밖에 사람 색 표식이 나온다
-  DECK.slide({
-    id: 'c1-trust', title: '처음 여는 폴더는 믿을 수 있는지 먼저 묻습니다', chapter: CH, layout: 'split', theme: 'paper',
-    notes: '폴더에서 claude를 처음 실행하면 이 창이 먼저 뜹니다. 이 폴더의 파일을 읽고, 고치고, 실행해도 되는지 묻는 창입니다. 처음에는 「No, exit」가 골라져 있어서 그대로 Enter를 누르면 클로드 코드가 끝납니다. 내가 만든 폴더라면 아래 화살표로 「Yes, I trust this folder」에 옮긴 뒤 Enter를 누르면 됩니다. 남에게 받은 폴더라면 먼저 안에 무엇이 있는지 살펴보라고 창이 안내합니다.\n[출처] 실행 캡처 c1_01_trust.txt(Claude Code v2.1.332), 2026-11-29',
-    setup(el) {
-      this.hd = K.headline(el, '처음 여는 폴더는<br>믿을 수 있는지<br>먼저 묻습니다', { x: 120, y: 226, w: 700, size: 76 });
-      this.lead = K.text(el, '내가 만든 폴더라면', { x: 122, y: 568, size: 34, weight: 600, color: 'var(--fg2)', ls: -0.025 });
-      this.act = K.text(el, `${K.keycap('↓', { size: 30, cls: 'k-down' })} 키로 「Yes, I trust this folder」에<br>옮기고 ${K.keycap('Enter', { size: 30 })}를 누릅니다`,
-        { x: 122, y: 622, w: 720, size: 36, weight: 700, lh: 1.95, ls: -0.03 });
-      this.kDown = this.act.querySelector('.k-down');
-      this.cd = K.code(el, { x: 880, y: 200, w: 960, h: 'auto', blank: 0.5, title: 'claude', size: 30, lines: [
-        'Accessing workspace:', '',
-        '/…/lab1', '',
-        'Quick safety check: Is this a project you created', 'or one you trust?', '',
-        "Claude Code'll be able to read, edit, and execute", 'files here.', '',
-        { t: '  No, exit' },
-        { t: '  Yes, I trust this folder' },
-        '',
-        { t: 'Enter to confirm · Esc to cancel', dim: true },
-      ] });
-      this.cd.el.style.top = Math.round((1080 - this.cd.el.offsetHeight) / 2) + 'px';
-      // 선택 표시 ❯ : 카드 본문 안에 절대 배치해 카드의 등장 변환을 함께 따른다
-      this.cd.body.style.position = 'relative';
-      this.rNo = this.cd.rows[10]; this.rYes = this.cd.rows[11];
-      this.y0 = this.rNo.r.offsetTop; this.y1 = this.rYes.r.offsetTop;
-      this.cur = h('div', '', this.cd.body, '❯');
-      css(this.cur, { position: 'absolute', left: '32px', top: this.y0 + 'px', color: 'var(--code-human, #93ABFF)', fontWeight: 700 });
-      const p = K.pos(this.rYes.r, el);
-      this.pick = K.text(el, K.icon('arrow', { size: 34, color: '#fff', stroke: 2.8 }), { x: 880 - 68 - 16, y: Math.round(p.y + p.h / 2 - 34),
-        style: { width: '68px', height: '68px', borderRadius: '19px', background: 'var(--human)', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: 'var(--shadow-2)' } });
-    },
-    render(t) {
-      const TM = 2.4;   // ↓ 키가 눌리고 ❯ 가 「Yes」 줄로 내려오는 시각
-      this.hd.render(t, 0.1);
-      this.cd.render(t, 0.4, { each: 0.07 });
-      K.rise(this.lead, t, 1.7, { y: 24 });
-      K.rise(this.act, t, 1.82, { y: 24 });
-      // ↓ 키 눌림: 아래로 5px 들어갔다 돌아온다
-      const pr = prog(t, TM - 0.08, 0.08) * (1 - prog(t, TM + 0.14, 0.16));
-      this.kDown.style.transform = `translateY(${(pr * 5).toFixed(1)}px) scale(${(1 - pr * 0.05).toFixed(3)})`;
-      const m = prog(t, TM, 0.3, ease.swift);
-      css(this.cur, { top: lerp(this.y0, this.y1, m).toFixed(1) + 'px', opacity: this.rNo.r.style.opacity });
-      this.rNo.sp.style.fontWeight = m < 0.5 ? 700 : 400;
-      this.rYes.sp.style.fontWeight = m < 0.5 ? 400 : 700;
-      K.pop(this.pick, t, TM + 0.35);
-    },
-  });
-
-  // 6. terminal · ink 전면(실제 화면 c1_02_first_screen_default.txt)
-  DECK.slide({
-    id: 'c1-first-screen', title: '그러면 이 화면이 나옵니다', chapter: CH, layout: 'terminal', theme: 'ink',
-    notes: '신뢰 확인을 마치면 이 화면이 나옵니다. 맨 위에 버전과 지금 쓰는 모델, 그리고 작업 폴더가 보입니다. 작업 폴더가 중요합니다. 클로드는 이 폴더 안에서 일합니다. 모델 이름은 요금제와 설정에 따라 다르게 보일 수 있습니다.\n[출처] Claude Code 공식 문서 「Quickstart」, 2026-11-29 확인 · 실행 캡처 c1_02_first_screen_default.txt(Claude Code v2.1.332), 2026-11-29',
-    setup(el) {
-      this.hd = K.headline(el, '그러면 이 화면이 나옵니다', { x: 120, y: 80, size: 64 });
-      this.cd = K.code(el, { x: 120, y: 210, w: 1680, h: 700, title: 'lab1 — claude', size: 48, bg: 'var(--card)', lines: [
-        { t: 'Claude Code v2.1.332', bold: true }, { t: 'Opus 5.5' }, { t: '/…/lab1' },
-        '', '',
-        { rule: true }, { t: '❯ Try "how does <filepath> work?"', dim: true }, { rule: true },
-        { t: '  ⏵⏵ auto mode on (shift+tab to cycle)', dim: true },
-      ] });
-      fitCode(this.cd, 20);
-      // 「작업 폴더」 라벨만 굵고 크게(--fg 둥근 테두리), 「버전」「모델」 라벨은 작고 흐리게 둔다.
-      // 작업 폴더 알약 바로 아래(/…/lab1 줄과 입력창 가로줄 사이의 빈 자리)에 보조 한 줄을 넣는다
-      const sv = K.svg(el);
-      this.labs = ['버전', '모델', '작업 폴더'].map((name, i) => {
-        const key = i === 2;
-        const row = this.cd.rows[i], p = K.pos(row.sp, el), cy = p.y + p.h / 2;
-        const chip = key
-          ? K.chip(el, name, { x: 1150, y: 0, size: 44, bg: 'rgba(255,255,255,.14)', color: 'var(--fg)', border: '3px solid var(--fg)', shadow: false, style: { fontWeight: 800 } })
-          : K.chip(el, name, { x: 1150, y: 0, size: 28, bg: 'rgba(255,255,255,.07)', color: 'var(--fg2)', shadow: false, style: { fontWeight: 600 } });
-        chip.style.top = Math.round(cy - chip.offsetHeight / 2) + 'px';
-        const ln = K.path(sv, `M${p.x + p.w + 32},${cy} L1126,${cy}`, { stroke: key ? 'rgba(242,243,245,.6)' : 'rgba(242,243,245,.22)', width: 3, dash: '2 10' });
-        return { chip, ln };
-      });
-      const kc = this.labs[2].chip;
-      this.sub = K.text(el, '클로드는 이 폴더 안에서 일합니다', { x: 1150, y: kc.offsetTop + kc.offsetHeight + 22, size: 36, weight: 600, color: 'var(--fg)', ls: -0.025 });
-    },
-    render(t) {
-      this.hd.render(t, 0.1);
-      this.cd.render(t, 0.4, { each: 0.06 });
-      this.labs.forEach((L, i) => { L.ln.render(t, 1.3 + i * 0.12, 0.4); K.pop(L.chip, t, 1.45 + i * 0.12); });
-      K.rise(this.sub, t, 1.85, { y: 16 });
-    },
   });
 
   // 7. split · 터미널 55% + 답 카드 45% (강조: 접힌 회색 줄)
@@ -244,58 +123,6 @@
     },
   });
 
-  // 9. flow · Ctrl+O 화면의 명령 세 개(c1_13_ctrl_o.txt)를 위에서 아래로, 결과 카드는 오른쪽에 크게
-  DECK.slide({
-    id: 'c1-behind', title: 'Ctrl+O를 누르면 한 일이 모두 보입니다', chapter: CH, layout: 'flow', theme: 'white',
-    notes: '회색 줄을 자세히 보고 싶으면 Ctrl+O를 누릅니다. 클로드가 실행한 명령 세 개가 순서대로 나옵니다. 폴더 목록을 보고, 메모 세 개와 설문 표를 읽고, 인원을 세고 평균을 낸 뒤에 답했습니다. 사람이 하나하나 지시하지 않았습니다. 질문 하나를 받고 필요한 단계를 스스로 정해 이어 갔습니다.\n[출처] Claude Code 공식 문서 「How Claude Code works」, 2026-11-29 확인 · 실행 캡처 c1_13_ctrl_o.txt(Claude Code v2.1.332), 2026-11-29',
-    setup(el) {
-      this.hd = K.headline(el, 'Ctrl+O를 누르면 한 일이 모두 보입니다', { x: 120, y: 100, size: 72 });
-      const hw = this.hd.el.offsetWidth;
-      this.keys = K.text(el, `${K.keycap('Ctrl', { size: 34, w: 150 })}<span style="margin:0 14px;color:var(--fg2);font-weight:700">+</span>${K.keycap('O', { size: 34 })}`,
-        { x: 120 + hw + 40, y: 100, size: 40, style: { display: 'flex', alignItems: 'center', height: '84px' } });
-      const CX = 196, TX = 300;
-      const steps = [
-        ['폴더 목록을 봤다', 'folder', ['Bash(ls -la && find . -maxdepth 3 …)']],
-        ['메모 세 개와 설문 표를 읽었다', 'file', ['Bash(for f in notes/*.md; do echo "=== $f";', '      cat "$f"; done; …)']],
-        ['인원을 세고 평균을 냈다', 'calc', ['Bash(tail -n +2 data/survey.csv | awk …)']],
-      ];
-      let y = 268;
-      this.rowsUI = steps.map(([lab, ico, cmd]) => {
-        const label = K.text(el, lab, { x: TX, y, size: 44, weight: 750, ls: -0.035, lh: 1.2 });
-        const chip = K.termChip(el, cmd, { x: TX, y: y + 70, size: 28 });
-        const cy = y + 26;
-        const node = K.node(el, { x: CX, y: cy, size: 120, kind: 'agent', icon: K.icon(ico, { size: 56, color: '#fff' }) });
-        const hgt = 70 + chip.offsetHeight;
-        const r = { label, chip, node, cy, bottom: y + hgt, cw: chip.offsetWidth, ch: chip.offsetHeight };
-        y += hgt + 58;
-        return r;
-      });
-      const sv = K.svg(el);
-      this.links = [0, 1].map(i => K.link(sv, [CX, this.rowsUI[i].cy + 74], [CX, this.rowsUI[i + 1].cy - 74], { straight: true, stroke: 'var(--fg3)', width: 5, arrow: true }));
-      const last = this.rowsUI[2], ay = last.cy + 70 + last.ch / 2;
-      this.toRes = K.link(sv, [TX + last.cw + 26, ay], [1296, ay], { straight: true, stroke: 'var(--fg3)', width: 5, arrow: true });
-      const cell = (w, dark) => `<span style="flex:none;width:${w}px;height:20px;border-radius:10px;background:${dark ? 'var(--fg3)' : 'var(--line)'};opacity:${dark ? 0.6 : 1}"></span>`;
-      const trow = (i) => `<div style="display:flex;gap:16px;padding:16px 0;border-top:${i ? '2px solid var(--line)' : 'none'}">${cell(70, true)}${cell(150, false)}${cell(90, false)}</div>`;
-      this.res = K.card(el, { x: 1320, y: 270, w: 480, h: 640, pad: 48, r: 36, shadow: 2, bg: '#FFFFFF', html:
-        `<span style="display:inline-flex;align-items:center;justify-content:center;width:112px;height:112px;border-radius:50%;background:var(--agent-soft);color:var(--agent-text)">${K.icon('table', { size: 58 })}</span>` +
-        `<div style="font-size:56px;font-weight:800;letter-spacing:-0.045em;line-height:1.16;margin:34px 0 40px">표로 정리해<br>답했다</div>${[0, 1, 2, 3].map(trow).join('')}` });
-    },
-    render(t) {
-      this.hd.render(t, 0.1);
-      K.pop(this.keys, t, 0.7);
-      const T = [0.6, 1.05, 1.5, 2.0];
-      this.rowsUI.forEach((r, i) => {
-        r.node.render(t, T[i]);
-        r.node.busy(t, t > T[i] + 0.2 && t < T[i + 1] + 0.05);
-        K.rise(r.label, t, T[i] + 0.08, { y: 20, x: -16, blur: 0 });
-        K.wipe(r.chip, t, T[i] + 0.18, { dir: 'left', dur: 0.5, r: 18 });
-      });
-      this.links.forEach((l, i) => l.render(t, T[i] + 0.25, 0.3));
-      this.toRes.render(t, T[2] + 0.35, 0.35);
-      K.rise(this.res, t, T[3], { from: 0.95, blur: 0, y: 30 });
-    },
-  });
-
   // 10. cycle · 고리 위의 세 단계와 도는 진행 점, 가운데에 사람 표식
   DECK.slide({
     id: 'c1-loop', title: '읽고, 하고, 확인합니다', chapter: CH, layout: 'cycle', theme: 'paper',
@@ -342,7 +169,7 @@
   // 그 오른쪽에 작은 카드 세 장을 위아래로(스타일 프레임 sf-grid 의 큰 카드 + 작은 카드 구성). 카드 이름 64px < 제목 80px
   DECK.slide({
     id: 'c1-tools', title: '어떤 도구를 쓸지는 클로드가 고릅니다', chapter: CH, layout: 'grid-cards', theme: 'sky',
-    notes: '어떤 도구를 쓸지는 클로드가 일에 맞춰 고릅니다. 방금은 명령을 실행하는 도구를 골랐습니다. Ctrl+O에서 본 세 줄이 모두 이 도구였습니다. 이 밖에 파일을 읽고 고치는 도구, 파일과 내용을 찾는 도구, 웹에서 찾아보는 도구가 있습니다. 문서에는 코드 구조를 분석하는 도구까지 다섯 가지로 나와 있습니다.\n[출처] Claude Code 공식 문서 「How Claude Code works」, 2026-11-29 확인 · 실행 캡처 c1_13_ctrl_o.txt(Claude Code v2.1.332), 2026-11-29',
+    notes: '어떤 도구를 쓸지는 클로드가 일에 맞춰 고릅니다. 방금은 명령을 실행하는 도구를 골랐습니다. 회색 줄로 접힌 기록이 모두 이 도구로 한 일이었습니다. 이 밖에 파일을 읽고 고치는 도구, 파일과 내용을 찾는 도구, 웹에서 찾아보는 도구가 있습니다. 문서에는 코드 구조를 분석하는 도구까지 다섯 가지로 나와 있습니다.\n[출처] Claude Code 공식 문서 「How Claude Code works」, 2026-11-29 확인 · 실행 캡처 c1_13_ctrl_o.txt(Claude Code v2.1.332), 2026-11-29',
     setup(el) {
       this.hd = K.headline(el, '어떤 도구를 쓸지는<br><b class="t-agent">클로드가 고릅니다</b>', { x: 120, y: 110, w: 980, size: 80 });
       const badge = (ico, sz) => `<span style="display:inline-flex;align-items:center;justify-content:center;flex:none;width:${sz}px;height:${sz}px;border-radius:50%;background:var(--agent)">${K.icon(ico, { size: Math.round(sz * 0.5), color: '#fff' })}</span>`;
@@ -350,7 +177,7 @@
       this.big = K.card(el, { x: 120, y: 350, w: 1000, h: 630, pad: 0, r: 44, shadow: 2 });
       this.bigIco = K.text(el, badge('terminal', 140), { x: 184, y: 440 });
       this.bigName = K.text(el, '명령 실행하기', { x: 182, y: 626, size: 64, weight: 800, ls: -0.045, lh: 1.1 });
-      this.bigSub = K.text(el, 'Ctrl+O에서 본 세 줄이 모두 이 도구', { x: 184, y: 712, size: 34, weight: 600, color: 'var(--fg2)', ls: -0.025 });
+      this.bigSub = K.text(el, '회색 줄로 접힌 기록이 모두 이 도구', { x: 184, y: 712, size: 34, weight: 600, color: 'var(--fg2)', ls: -0.025 });
       this.chip = K.termChip(el, ['Bash(ls -la && find . -maxdepth 3 …)'], { x: 184, y: 806, size: 30 });
       this.small = [['파일 읽고 고치기', 'edit'], ['파일과 내용 찾기', 'search'], ['웹에서 찾아보기', 'globe']].map(([name, ico], i) => {
         const y = 350 + i * 218;
@@ -381,7 +208,7 @@
   // 글자 덩어리는 세 사람의 머리 높이에 맞춰 화면 세로 가운데에 둔다. 할 일 세 가지는 한 낱말씩 차례로, 팀 줄은 마지막에
   DECK.slide({
     id: 'c1-not-code', title: '코드가 아닌 일에도 씁니다', chapter: CH, layout: 'photo-full', theme: 'white',
-    notes: '이름에 「코드」가 들어 있지만 코드만 다루지 않습니다. 문서에 따르면 명령줄에서 할 수 있는 일이면 문서 쓰기, 파일 정리, 조사도 합니다. Anthropic은 자기 회사의 마케팅팀과 디자인팀이 클로드 코드를 쓰는 사례를 공개했습니다. 성장 마케팅팀은 몇 시간 걸리던 광고 수백 건을 몇 분 만에 만드는 작업 절차를 만들었고, 제품 디자인팀은 설계 단계에서 예외 상황을 찾는 데 씁니다. 오늘 실습도 코드가 아니라 논문 메모와 설문 자료로 합니다.\n[출처] Claude Code 공식 문서 「How Claude Code works」, 2026-11-29 확인 · Claude 블로그 「How Anthropic teams use Claude Code」, 2025-07-24(2026-11-29 확인)',
+    notes: '이름에 「코드」가 들어 있지만 코드만 다루지 않습니다. 문서에 따르면 명령줄에서 할 수 있는 일이면 문서 쓰기, 파일 정리, 조사도 합니다. Anthropic은 자기 회사의 마케팅팀과 디자인팀이 클로드 코드를 쓰는 사례를 공개했습니다. 성장 마케팅팀은 몇 시간 걸리던 광고 수백 건을 몇 분 만에 만드는 작업 절차를 만들었고, 제품 디자인팀은 설계 단계에서 예외 상황을 찾는 데 씁니다. 오늘 보는 예시도 코드가 아니라 논문 메모와 설문 자료입니다.\n[출처] Claude Code 공식 문서 「How Claude Code works」, 2026-11-29 확인 · Claude 블로그 「How Anthropic teams use Claude Code」, 2025-07-24(2026-11-29 확인)',
     setup(el) {
       const Y = 262;
       this.sc = K.scene(el, { src: 'assets/gen/c1_not_code.webp', side: 'full', pos: '50% 45%', scrimSize: 0.5, scrimColor: 'rgba(255,255,255,.55)',

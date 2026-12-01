@@ -1,7 +1,7 @@
 /* 2장 파트 2 · 긴 대화와 반복하는 절차 (deck/storyboard/ch02.md 「## 파트 ch02_p2」)
  * 터미널·파일 화면은 _workspace/02_design/captures/c2_* 의 실제 실행 출력에서 옮겼다(경로는 /…/lab2, 계정 표시는 지움).
  * 촬영: node deck/tools/shoot.mjs --unit ch02_p2 --steps all
- *       node deck/tools/shoot.mjs --unit ch02_p2 --match 'c2-context$|c2-compact|c2-skill-load|c2-skill-call' --times 0.2,0.6,1.2,1.8,2.5,3,4,30 --steps all
+ *       node deck/tools/shoot.mjs --unit ch02_p2 --match 'c2-context$|c2-compact|c2-skill-load' --times 0.2,0.6,1.2,1.8,2.5,3,4,30 --steps all
  *       node deck/tools/shoot.mjs --unit ch02_p2 --match 'c2-forgot|c2-weekly|c2-mcp' --times 0.2,0.6,1.2,1.8,2.5,3,4,30 */
 (function () {
   const { prog, ease, lerp, clamp, css, h } = DECK;
@@ -124,76 +124,6 @@
     },
   });
 
-  // 4. terminal · 제목 한 줄 아래, 왼쪽에 /context 출력 터미널을 크게(화면 아래로 재단), 오른쪽에 명령 세 줄.
-  //    첫 명령 칩(/context)은 터미널의 같은 줄과 점선으로 잇는다
-  DECK.slide({
-    id: 'c2-context-cmd', title: '얼마나 찼는지 보고, 직접 줄입니다', chapter: CH, layout: 'terminal', theme: 'white',
-    notes: '/context를 치면 지금 컨텍스트가 얼마나 찼는지 보여 줍니다. 새 대화에서 카드 한 장을 만든 뒤에 쳐 보니 6%였습니다. 이 화면의 한도는 100만 토큰이고, 2026년 11월 기준 공식 문서는 지금 모델 대부분이 이만큼이라고 적습니다. 숫자는 쓰는 모델과 연결한 도구에 따라 다르게 나옵니다. 다른 일로 넘어갈 때는 /clear로 비우고 새로 시작하고, 이어서 해야 하면 /compact로 지금까지를 요약해 줄입니다. 공식 문서도 일과 일 사이에는 /clear를 권합니다.\n[출처] Claude Code 공식 문서 「Best practices for Claude Code」·「Manage sessions」·「How Claude Code works」, 2026-11-29 확인 · 실행 캡처 c2_12_context.txt(Claude Code v2.1.332), 2026-11-29',
-    setup(el) {
-      this.hd = K.headline(el, '얼마나 찼는지 보고, 직접 줄입니다', { x: 120, y: 90, size: 76 });
-      this.cd = K.code(el, { x: 120, y: 250, w: 1200, h: 'auto', title: 'claude', size: 36, lines: ['❯ /context', '  ⎿  Context usage'] });
-      // 칸 그림: 20칸 × 10줄. 실제 출력에서 앞 12칸(⛁ 10, ⛀ 2)만 차 있다
-      const row = h('div', '', this.cd.body);
-      css(row, { display: 'flex', gap: '44px', alignItems: 'flex-start', margin: '18px 0 6px 40px' });
-      const grid = h('div', '', row);
-      const C = 22, G = 8;
-      css(grid, { display: 'grid', gridTemplateColumns: `repeat(20, ${C}px)`, gap: G + 'px', flex: 'none' });
-      this.cells = [];
-      for (let i = 0; i < 200; i++) {
-        const c = h('span', '', grid);
-        const kind = i < 6 || (i >= 8 && i < 12) ? 2 : i < 8 ? 1 : 0;
-        css(c, { width: C + 'px', height: C + 'px', borderRadius: '5px', boxSizing: 'border-box', border: '2px solid rgba(255,255,255,.16)' });
-        this.cells.push({ c, kind });
-      }
-      const nums = h('div', '', row);
-      css(nums, { display: 'flex', flexDirection: 'column', gap: '12px', paddingTop: '50px', flex: 'none', whiteSpace: 'nowrap' });
-      this.n1 = h('div', '', nums, '57.6k/1m tokens (6%)');
-      css(this.n1, { fontSize: '38px', fontWeight: 700, color: 'var(--code-fg)', marginBottom: '82px' });
-      this.n2 = h('div', '', nums, 'Messages: 20.1k (2%)');
-      this.n3 = h('div', '', nums, 'Free space: 909.4k (91%)');
-      [this.n2, this.n3].forEach(n => css(n, { fontSize: '30px', color: 'var(--code-dim)' }));
-      // 입력창(실제 화면처럼 마지막 출력 바로 아래)
-      this.tail = [{ rule: true }, '❯ ', { rule: true }].map(L => {
-        const r = h('div', '', this.cd.body);
-        if (L.rule) css(r, { height: '2px', background: 'rgba(255,255,255,.08)', margin: '18px 0', borderRadius: '1px' });
-        else { r.innerHTML = '<span style="color:var(--code-human);font-weight:700">❯</span>&nbsp;'; }
-        return r;
-      });
-      // 명령 세 줄: 어두운 칩 + 설명. 첫 칩은 터미널의 「❯ /context」 줄 높이에 맞춘다
-      const p0 = K.pos(this.cd.rows[0].sp, el), cy0 = p0.y + p0.h / 2;
-      const CX = 1390, CH0 = Math.round(44 * 1.55 + 32);
-      const cmds = [['/context', '얼마나 찼는지 보기'], ['/compact', '지금까지를 요약해 줄이기'], ['/clear', '비우고 새 대화 시작']];
-      this.cmds = cmds.map(([c, d], i) => {
-        const y = Math.round(cy0 - CH0 / 2) + i * 236;
-        const chip = K.termChip(el, [c], { x: CX, y, size: 44, prefix: '❯' });
-        const desc = K.text(el, d, { x: CX + 4, y: y + CH0 + 16, w: 420, size: 36, weight: 650, ls: -0.03 });
-        return { chip, desc };
-      });
-      const sv = K.svg(el);
-      this.link = K.path(sv, `M${120 + 1200 + 14},${cy0} L${CX - 14},${cy0}`, { stroke: 'var(--fg3)', width: 4, dash: '3 10' });
-    },
-    render(t) {
-      this.hd.render(t, 0.1);
-      this.cd.render(t, 0.4, { each: 0.08, y: 40 });
-      // 칸 틀이 줄마다 나타나고, 차 있는 칸이 앞에서부터 채워진다
-      this.cells.forEach(({ c, kind }, i) => {
-        const r = Math.floor(i / 20);
-        c.style.opacity = prog(t, 1.1 + r * 0.03, 0.25).toFixed(3);
-        if (kind) {
-          const f = prog(t, 1.5 + i * 0.045, 0.2);
-          c.style.background = kind === 2 ? `rgba(233,235,240,${(0.92 * f).toFixed(3)})` : `rgba(233,235,240,${(0.45 * f).toFixed(3)})`;
-          c.style.borderColor = f > 0.5 ? 'transparent' : 'rgba(255,255,255,.16)';
-        }
-      });
-      K.rise(this.n1, t, 2.0, { y: 14, blur: 0 });
-      K.rise(this.n2, t, 2.12, { y: 14, blur: 0 });
-      K.rise(this.n3, t, 2.2, { y: 14, blur: 0 });
-      this.tail.forEach((r, i) => { r.style.opacity = prog(t, 2.3 + i * 0.05, 0.3).toFixed(3); });
-      this.link.render(t, 0.85, 0.35);
-      this.cmds.forEach((m, i) => { K.wipe(m.chip, t, 1.0 + i * 0.2, { dir: 'left', dur: 0.5, r: 18 }); K.rise(m.desc, t, 1.12 + i * 0.2, { y: 18 }); });
-    },
-  });
-
   // 5. statement · 큰 문장 두 줄(앞 줄을 보조 글자색으로 먼저)과 보조 한 줄
   DECK.slide({
     id: 'c2-restart', title: '두 번 고쳐도 틀리면 새로 시작합니다', chapter: CH, layout: 'statement', theme: 'paper',
@@ -207,28 +137,6 @@
       this.h1.render(t, 0.1);
       this.h2.render(t, 0.7);
       K.rise(this.sub, t, 1.35, { y: 24 });
-    },
-  });
-
-  // 6. split · 왼쪽 6할을 가장자리까지 닿는 장면 판, 오른쪽 4할에 제목과 명령 세 줄
-  DECK.slide({
-    id: 'c2-resume', title: '어제 하던 대화를 이어 엽니다', chapter: CH, layout: 'split', theme: 'white',
-    notes: '새 대화가 빈 상태로 시작한다고 해서 어제 대화가 사라지는 것은 아닙니다. claude --continue는 이 폴더에서 가장 최근에 한 대화를 이어서 엽니다. claude --resume은 목록을 보여 주고 고르게 합니다. 며칠 걸리는 일이면 /rename으로 대화에 이름을 붙여 두면 다시 찾기 쉽습니다.\n[출처] Claude Code 공식 문서 「Manage sessions」, 2026-11-29 확인',
-    setup(el) {
-      this.ph = K.photo(el, 'assets/gen/c2_resume.webp', { x: 0, y: 0, w: 1100, h: 1080, r: '0 52px 52px 0', pos: '18% 50%' });
-      this.hd = K.headline(el, '어제 하던 대화를<br>이어 엽니다', { x: 1190, y: 180, w: 640, size: 76 });
-      const rows = [['$', 'claude --continue', '이 폴더에서 가장 최근에 한 대화'], ['$', 'claude --resume', '목록에서 골라 열기'], ['❯', '/rename', '대화에 이름 붙이기']];
-      this.rows = rows.map(([p, c, d], i) => {
-        const y = 440 + i * 180;
-        const chip = K.termChip(el, [c], { x: 1190, y, size: 34, prefix: p });
-        const desc = K.text(el, d, { x: 1194, y: y + 94, w: 640, size: 34, weight: 600, ls: -0.03, color: 'var(--fg2)' });
-        return { chip, desc };
-      });
-    },
-    render(t) {
-      this.ph.render(t, 0, { dir: 'left', dur: 0.9, zoom: 1.08, settle: 2.4, drift: 50 });
-      this.hd.render(t, 0.5);
-      this.rows.forEach((r, i) => { K.wipe(r.chip, t, 1.0 + i * 0.16, { dir: 'left', dur: 0.5, r: 18 }); K.rise(r.desc, t, 1.12 + i * 0.16, { y: 18 }); });
     },
   });
 
@@ -387,44 +295,6 @@
     },
   });
 
-  // 11. terminal · ink 전면 터미널, 위아래 두 블록을 점선으로 나눈다(강조: ⏺ Skill(paper-card) 줄에 노란 테두리 + 나머지 흐리게)
-  DECK.slide({
-    id: 'c2-skill-call', title: '이름으로 부르거나, 알아서 부르게 둡니다', chapter: CH, layout: 'terminal', theme: 'ink', steps: 1,
-    notes: '만든 스킬은 두 가지로 씁니다. 슬래시 뒤에 이름을 쳐서 직접 부르거나, 그냥 말로 부탁합니다. 직접 부를 때만 쓰도록 정해 둘 수도 있습니다.\n[강조] 아래쪽은 새 대화에서 스킬 이름 없이 「memo2를 카드로 만들어 줘」라고만 했습니다. 클로드가 설명 줄을 보고 paper-card 스킬을 불러왔습니다.\n[출처] Claude Code 공식 문서 「Skills」, 2026-11-29 확인 · 실행 캡처 c2_08_run_skill.txt, c2_11_skill_auto.txt(Claude Code v2.1.332), 2026-11-29',
-    setup(el) {
-      this.hd = K.headline(el, '이름으로 부르거나, 알아서 부르게 둡니다', { x: 120, y: 78, size: 64 });
-      this.cd = K.code(el, { x: 120, y: 200, w: 1680, h: 'auto', title: 'lab2 — claude', size: 38, bg: 'var(--card)', lines: [
-        { t: '이름으로 부르기' },
-        '❯ /paper-card 3',
-        '⏺ Write(cards/memo3-card.md)',
-        '  ⎿  Wrote 10 lines to cards/memo3-card.md',
-        { rule: true },
-        { t: '말로 부탁하기' },
-        '❯ memo2를 카드로 만들어 줘',
-        '⏺ Skill(paper-card)',
-        '  ⎿  Loaded skill',
-        '⏺ memo2를 카드로 만들어 cards/memo2-card.md에 저장했습니다.',
-      ] });
-      const R = this.cd.rows;
-      [R[0], R[5]].forEach(r => {
-        css(r.sp, { fontFamily: 'var(--sans)', fontSize: '28px', fontWeight: 700, color: 'var(--fg)', background: 'rgba(255,255,255,.09)', padding: '6px 20px 8px', borderRadius: '999px', letterSpacing: '-0.01em' });
-        css(r.r, { marginBottom: '10px' });
-      });
-      css(R[4].r, { height: '0px', background: 'none', borderTop: '3px dashed rgba(242,243,245,.24)', margin: '26px 0 30px' });
-      css(this.cd.el, { height: 'auto' });
-      this.skill = R[7];
-      const pre = R[7].r.firstChild, p0 = K.pos(pre, el), p1 = K.pos(R[7].sp, el);
-      this.fc = K.focus(el, { x: p0.x, y: p1.y, w: p1.x + p1.w - p0.x, h: p1.h, pad: 16, r: 18, color: 'var(--mark)' });
-    },
-    render(t, S) {
-      this.hd.render(t, 0.1);
-      this.cd.render(t, 0.4, { each: 0.1, pause: 0.12 });
-      const e = prog(S(1), 0, 0.45, ease.swift);
-      K.dim(this.cd.rows.filter(r => r !== this.skill).map(r => r.r), e, 0.3);
-      this.fc.render(S(1), 0.05);
-    },
-  });
-
   // 12. photo-full · 회의실 장면을 화면 전체에 깔고 왼쪽 빈 벽에 옅은 가림막(c2-blank 와 같은 흰 반투명)을 둔 뒤 제목·팀·한 줄·숫자를 올린다.
   //     숫자 줄은 왼쪽 사람의 머리(x 762~, y 594~)와 어깨(y 825 에서 x 700~)에 닿지 않게 x 740, y 830 안에 둔다
   DECK.slide({
@@ -460,12 +330,12 @@
   //     그림의 터미널 창(원본 x 529~)과 앱 창 세 개(~x 1438)가 원본 909px에 걸쳐 있어, 판 폭 960에서는 양옆 여백이 0이 된다.
   //     판을 1040으로 넓혀 양옆에 40px씩 남기고, 명령 칩의 줄 나눔을 「--transport http」 뒤로 옮겨 칩 폭을 줄인다(글자 열 x 1130에서 끝이 x 1840 안)
   DECK.slide({
-    id: 'c2-mcp', title: '바깥 서비스는 MCP로 연결합니다', chapter: CH, layout: 'split', theme: 'paper',
+    id: 'c2-mcp', title: '외부 서비스는 MCP로 연결합니다', chapter: CH, layout: 'split', theme: 'paper',
     notes: '클로드 코드는 내 폴더 밖의 서비스와도 연결할 수 있습니다. 이때 쓰는 표준이 MCP입니다. 공식 문서의 예처럼 명령 한 줄로 서비스를 추가하고, /mcp로 연결 상태를 봅니다. 문서는 믿을 수 있는 서버만 연결하라고 경고합니다. 다른 곳의 내용을 가져오는 서버는, 그 내용에 섞인 지시를 클로드가 따르게 될 위험이 있기 때문입니다.\n[출처] Claude Code 공식 문서 「Connect Claude Code to tools via MCP」, 2026-11-30 확인 · 「Troubleshooting」, 2026-11-29 확인',
     setup(el) {
       const PW = 1040, TX = 1130;
       this.ph = K.photo(el, 'assets/gen/c2_mcp.webp', { x: 0, y: 0, w: PW, h: 1080, r: '0 52px 52px 0', pos: '89.2% 50%' });
-      this.hd = K.headline(el, '바깥 서비스는<br>MCP로 연결합니다', { x: TX, y: 0, w: 1840 - TX, size: 80 });
+      this.hd = K.headline(el, '외부 서비스는<br>MCP로 연결합니다', { x: TX, y: 0, w: 1840 - TX, size: 80 });
       // 이어지는 줄은 명령 첫 글자(claude) 아래에 맞춰 두 칸 들여 쓴다
       this.cmd = K.termChip(el, ['claude mcp add --transport http', '  notion https://mcp.notion.com/mcp'], { x: TX, y: 0, size: 30, prefix: '$', style: { padding: '22px 30px' } });
       this.mcp = K.text(el, `${inlineCmd('/mcp')}<span style="margin-left:.5em">연결 상태 보기</span>`, { x: TX + 2, y: 0, size: 40, weight: 700, ls: -0.03 });

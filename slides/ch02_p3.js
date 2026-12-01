@@ -309,7 +309,7 @@
       const RP = 44, RY = 330;
       this.res = K.card(el, { x: 1200, y: RY, w: 600, pad: RP, r: 32, shadow: 2,
         html: `<div style="display:inline-block">${resultHead(28)}<div style="margin-top:16px;font-size:38px;font-weight:750;letter-spacing:-0.04em;line-height:1.38;white-space:nowrap">스킬 파일이 생기고,<br>${mono('cards', 600)} 폴더에<br>카드가 저장됩니다</div></div>` });
-      const RW = Math.ceil(this.res.firstChild.getBoundingClientRect().width) + RP * 2 + 8;
+      const RW = this.res.firstChild.offsetWidth + 1 + RP * 2 + 8;
       const RX = 1800 - RW;
       css(this.res, { left: RX + 'px', width: RW + 'px' });
       // 순서 세 개(글 폭은 결과 카드 왼쪽 끝 56px 안쪽까지)

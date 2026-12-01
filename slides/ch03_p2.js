@@ -1,18 +1,13 @@
 /* 3장 파트 2 · 하지 말라고 적었는데 (deck/storyboard/ch03.md 「## 파트 ch03_p2」)
  * 설정 파일과 터미널 화면은 _workspace/02_design/captures/c3_09, c3_12, c3_13 의 실제 실행 출력에서 옮겼다.
  * 촬영: node deck/tools/shoot.mjs --unit ch03_p2 --steps all
- *       node deck/tools/shoot.mjs --unit ch03_p2 --match 'c3-deny|c3-hooks|c3-levels|c3-stop-hook' --times 0.2,0.6,1.2,1.8,2.5,3,4,30 --steps all */
+ *       node deck/tools/shoot.mjs --unit ch03_p2 --match 'c3-hooks|c3-levels' --times 0.2,0.6,1.2,1.8,2.5,3,4,30 --steps all */
 (function () {
   const { prog, ease, lerp, clamp, css, h, s } = DECK;
   const CH = '3장 결과를 확인할 방법을 붙이다';
   const SRC_BP = 'Claude Code 공식 문서 「Best practices for Claude Code」';
 
   // ───── 지역 부품 ─────
-  const esc = (v) => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-  // 설정 파일 한 줄: 키는 굵게 --fg, 문자열 값은 --fg, 괄호·쉼표는 --fg2(문서 카드 기본색)
-  const json = (line) => esc(line)
-    .replace(/"([^"]*)"(\s*:)/g, '<span style="color:var(--fg);font-weight:700">"$1"</span>$2')
-    .replace(/(:\s*|\[\s*|,\s*|\{\s*)"([^"]*)"/g, '$1<span style="color:var(--fg)">"$2"</span>');
   // 문장 안에 넣는 고정폭 칩(밝은 바탕용 어두운 칩)
   const monoChip = (txt, o = {}) => `<span class="mono" style="display:inline-block;background:${o.bg || 'var(--code-bg)'};color:${o.color || 'var(--code-fg)'};padding:.08em .42em .12em;border-radius:.3em;font-size:${o.scale ?? 0.86}em;font-weight:600;letter-spacing:0;vertical-align:.06em">${txt}</span>`;
   // 큰 아이콘(48 격자). 공용 K.icon 에 없는 모양: 되돌리기 화살표, 메모장
@@ -31,14 +26,15 @@
       this.kick = K.chip(el, '2025년 7월 · Replit의 AI 에이전트', { x: 120, y: 120, size: 30, dot: 'agent' });
       this.h1 = K.headline(el, '바꾸지 말라고 했는데', { x: 120, y: 214, w: 660, size: 66, lh: 1.18, color: 'var(--fg2)' });
       this.h2 = K.headline(el, '데이터베이스가<br>지워졌습니다', { x: 120, y: 292, w: 660, size: 66, lh: 1.18 });
-      const num = (cls) => `<b class="num" style="font-size:62px;font-weight:800;letter-spacing:-0.04em"><span class="${cls}">0</span></b>`;
+      // 카운트업 중 폭이 바뀌어 뒤 글자가 밀리지 않게, 최종 값을 보이지 않는 글자로 같은 칸에 겹쳐 두어 칸 폭을 잡는다.
+      // 폭을 재서 고정하면 화면 배율(1920px 기준을 창에 맞춰 줄인 비율)이 섞여 좁은 창에서 뒤 글자와 겹친다
+      const num = (cls, v) => `<b class="num" style="font-size:62px;font-weight:800;letter-spacing:-0.04em"><span style="display:inline-grid">` +
+        `<span style="grid-area:1/1;visibility:hidden">${v}</span><span class="${cls}" style="grid-area:1/1;justify-self:end">0</span></span></b>`;
       this.rec = K.card(el, { x: 120, y: 512, w: 640, pad: 40, r: 32, shadow: 1, html:
         `<div style="font-size:30px;font-weight:700;color:var(--fg2);letter-spacing:-0.02em">시험하던 회사의 운영 데이터베이스</div>` +
         `<div style="margin-top:10px;font-size:38px;font-weight:700;letter-spacing:-0.035em;line-height:1.28;color:var(--fg)">` +
-        `임원 ${num('n1')}<b style="font-size:62px;font-weight:800">명</b> 이상과<br>회사 ${num('n2')}<b style="font-size:62px;font-weight:800">곳</b> 이상의 기록</div>` });
-      // 카운트업 중 폭이 바뀌어 뒤 글자가 밀리지 않게 최종 값의 폭으로 칸을 고정한다
+        `임원 ${num('n1', '1,200')}<b style="font-size:62px;font-weight:800">명</b> 이상과<br>회사 ${num('n2', '1,190')}<b style="font-size:62px;font-weight:800">곳</b> 이상의 기록</div>` });
       this.n1 = this.rec.querySelector('.n1'); this.n2 = this.rec.querySelector('.n2');
-      [[this.n1, '1,200'], [this.n2, '1,190']].forEach(([n, v]) => { n.textContent = v; const w = n.getBoundingClientRect().width; css(n, { display: 'inline-block', width: Math.ceil(w) + 'px', textAlign: 'right' }); });
       this.end = K.text(el, '에이전트는 되돌릴 수 없다고 했지만,<br>쓰던 사람이 직접 복구했습니다', { x: 122, y: 852, w: 680, size: 34, weight: 600, lh: 1.45, ls: -0.03, color: 'var(--fg2)' });
     },
     render(t) {
@@ -124,7 +120,7 @@
   //   (강조: 오른쪽 아래 판에 테두리, 왼쪽 카드 흐리게)
   DECK.slide({
     id: 'c3-request-vs-rule', title: '적어 둔 지침은 요청이고, 설정은 반드시 실행됩니다', chapter: CH, layout: 'compare', theme: 'paper', steps: 1,
-    notes: '클로드 코드 문서도 지침을 두 가지로 나눕니다. CLAUDE.md, 프롬프트, 스킬은 클로드가 읽고 따를지 판단하는 요청입니다. 그래서 지킨다는 보장이 없습니다.\n[강조] 거부 규칙과 훅, 관리 설정은 클로드의 판단과 상관없이 클로드 코드가 매번 실행합니다. 관리 설정은 학교나 회사의 관리자가 정해 두는 설정이라 사용자가 바꿀 수 없습니다. 거부 규칙과 훅은 바로 다음에 직접 보겠습니다.\n[출처] ' + SRC_BP + ', 2026-11-29 확인 · Claude Code 공식 문서 「Claude Code settings」, 2026-11-30 확인',
+    notes: '클로드 코드 문서도 지침을 두 가지로 나눕니다. CLAUDE.md, 프롬프트, 스킬은 클로드가 읽고 따를지 판단하는 요청입니다. 그래서 지킨다는 보장이 없습니다.\n[강조] 거부 규칙과 훅, 관리 설정은 클로드의 판단과 상관없이 클로드 코드가 매번 실행합니다. 관리 설정은 학교나 회사의 관리자가 정해 두는 설정이라 사용자가 바꿀 수 없습니다. 훅은 바로 다음에 보겠습니다.\n[출처] ' + SRC_BP + ', 2026-11-29 확인 · Claude Code 공식 문서 「Claude Code settings」, 2026-11-30 확인',
     setup(el) {
       this.hd = K.headline(el, '적어 둔 지침은 요청이고,<br>설정은 반드시 실행됩니다', { x: 120, y: 92, size: 72 });
       const Y = 320, H = 640, W = 820;
@@ -169,55 +165,11 @@
     },
   });
 
-  // 4. doc · 왼쪽 제목 + 오른쪽 위 설정 파일 카드 + 아래 터미널 띠 + 맨 아래 보조 한 줄
-  //   터미널은 「시도 줄 + 막힌 줄」 두 쌍(명령 시도 → 막힘, 편집 시도 → 막힘). 시도 줄은 밝은 글자, 막힌 줄은 흐린 글자 + 줄 끝 가위표
-  //   명령 시도 줄은 원문(captures/c3_13)의 긴 경로와 명령 뒷부분을 …로 줄였다. 원문에서는 ⎿ 아래 흐린 줄이다
-  DECK.slide({
-    id: 'c3-deny', title: '하면 안 되는 일은 거부 규칙에 적습니다', chapter: CH, layout: 'doc', theme: 'white',
-    notes: '반드시 지켜야 하는 금지는 설정 파일의 거부 규칙에 적습니다. 원자료 파일은 고치지 못하게, 파일을 지우는 명령은 실행하지 못하게 적어 두었습니다. 그 상태에서 원자료의 빈 줄을 지워 달라고 하자, 명령으로 고치려던 시도도 편집 도구로 고치려던 시도도 모두 막혔습니다. 다만 문서에 따르면 이 규칙은 편집 도구와 sed 같은 파일 명령에 적용되고, 파이썬 스크립트처럼 파일을 스스로 여는 프로그램을 거치면 적용되지 않습니다. 규칙은 거부, 확인, 허용 순서로 보고, 먼저 맞은 규칙이 결과를 정합니다. 그래서 허용 규칙이 있어도 거부 규칙이 먼저 적용됩니다.\n[출처] Claude Code 공식 문서 「Configure permissions」, 2026-11-29 확인 · 실습 3 실행 캡처 c3_12, c3_13, 2026-11-29',
-    setup(el) {
-      this.hd = K.headline(el, '하면 안 되는 일은<br>거부 규칙에 적습니다', { x: 120, y: 150, w: 700, size: 76 });
-      this.doc = K.doc(el, { x: 860, y: 64, w: 940, h: 404, name: '.claude/settings.json', nameSize: 30, size: 34, lines: [
-        '{', '  "permissions": {', '    "deny": ["Edit(raw.csv)", "Bash(rm *)"]', '  }', '}',
-      ].map(json) });
-      css(this.doc.body, { whiteSpace: 'pre' });
-      this.doc.body.classList.add('mono');
-      const CMD = "$ cp raw.csv … && sed -i '' '31d;37d;42d' raw.csv …";
-      this.cd = K.code(el, { x: 120, y: 504, w: 1680, h: 'auto', title: 'claude', size: 32, blank: 0.5, lines: [
-        '❯ raw.csv에서 만족도가 빈 세 줄을 지워 줘', '',
-        { t: '  ⎿  ' + CMD },
-        '  ⎿  1 action not run · permission denied · rule from shared project settings', '',
-        '⏺ Update(raw.csv)',
-        "  ⎿  Couldn't edit file",
-      ] });
-      // 명령 시도 줄: 연결 기호(⎿)는 흐리게 두고 명령만 밝은 글자로(편집 시도 줄 「⏺ Update(raw.csv)」와 같은 무게)
-      this.cd.rows[2].sp.innerHTML = `<span style="color:var(--code-dim)">  ⎿  </span>${esc(CMD)}`;
-      // 막힌 줄 두 개: 줄 끝 열에 가위표(--warn)를 맞춰 둔다
-      this.xs = [3, 6].map(i => {
-        const p = K.pos(this.cd.rows[i].r, el);
-        const b = K.text(el, K.mark('warn', 40).replace('margin-right:0.35em;', ''), { x: 1800 - 40 - 52, y: p.y + p.h / 2 - 22, style: { lineHeight: 0 } });
-        return { b, i };
-      });
-      this.order = K.text(el, '허용 규칙이 있어도 <b style="color:var(--fg);font-weight:750">거부 규칙이 먼저</b> 적용됩니다', { x: 122, y: 970, size: 38, weight: 600, ls: -0.03, color: 'var(--fg2)' });
-    },
-    render(t) {
-      const T0 = 0.55;
-      this.hd.render(t, 0.1);
-      this.doc.render(t, 0.35, { each: 0.06 });
-      this.cd.render(t, T0, { each: 0.1 });
-      // K.code 의 줄 등장 시각: 요청 줄을 친 뒤(0.18초 쉼) 나머지 줄이 0.1초 간격으로 나온다
-      const typed = Math.min(0.9, 0.025 * [...this.cd.rows[0].txt].length + 0.15);
-      const at0 = T0 + 0.35 + typed + 0.18;
-      this.xs.forEach(({ b, i }) => K.pop(b, t, at0 + (i - 1) * 0.1 + 0.15));
-      K.rise(this.order, t, at0 + 0.62, { y: 20 });
-    },
-  });
-
   // 5. split · 왼쪽 5할 가장자리에 닿는 장면 판(같은 파트의 c3-replit·c3-only-hooks 와 판의 쪽을 바꿨다)
   //   + 오른쪽 5할 제목과 세로 타임라인(같은 크기·같은 색 점 세 개를 선으로 잇는다) + 맨 아래 한 줄(「훅」은 색 없이 굵게)
   DECK.slide({
     id: 'c3-hooks', title: '정해진 순간에 반드시 실행되는 명령이 있습니다', chapter: CH, layout: 'split', theme: 'paper',
-    notes: '설정 가운데 또 하나가 훅입니다. 클로드가 도구를 쓰기 전, 도구를 쓴 뒤, 일을 끝내려 할 때처럼 정해진 순간에 클로드 코드가 반드시 실행하는 명령입니다. 클로드가 잊거나 건너뛸 수 없습니다. 훅은 설정 파일에 적고, /hooks 명령으로 등록된 훅을 볼 수 있습니다.\n[출처] Claude Code 공식 문서 「Automate actions with hooks」·「Hooks reference」·「Best practices for Claude Code」, 2026-11-29 확인',
+    notes: '설정 가운데 하나가 훅입니다. 클로드가 도구를 쓰기 전, 도구를 쓴 뒤, 일을 끝내려 할 때처럼 정해진 순간에 클로드 코드가 반드시 실행하는 명령입니다. 클로드가 잊거나 건너뛸 수 없습니다. 훅은 설정 파일에 적고, /hooks 명령으로 등록된 훅을 볼 수 있습니다.\n[출처] Claude Code 공식 문서 「Automate actions with hooks」·「Hooks reference」·「Best practices for Claude Code」, 2026-11-29 확인',
     setup(el) {
       // 그림의 노트북(원본 x 555~1365)과 두 손이 판 안에 들어오게 오른쪽으로 당겨 자른다
       this.ph = K.photo(el, 'assets/gen/c3_hooks.webp', { x: 0, y: 0, w: 960, h: 1080, r: '0 56px 56px 0', pos: '80% 50%' });
@@ -244,56 +196,6 @@
         K.rise(r.tx, t, st + 0.08, { y: 0, x: -24 });
       });
       K.rise(this.end, t, 2.2);
-    },
-  });
-
-  // 6. doc · 왼쪽 설정 파일 카드 + 오른쪽 여백 열의 설명 카드 두 장. 「Stop」·「exit 2」에서 가는 점선이 각 카드로 이어진다
-  //   (강조: exit 2 형광펜, 나머지 줄과 Stop 설명을 흐리게). 실제 파일의 한 줄짜리 객체를 표준 들여쓰기로 나눠 보였다(내용은 같다)
-  DECK.slide({
-    id: 'c3-stop-hook', title: '검사를 통과해야 끝낼 수 있게 합니다', chapter: CH, layout: 'doc', theme: 'white', steps: 1,
-    notes: '3장 실습 폴더에서 실제로 쓴 설정입니다. 클로드가 일을 끝내려 할 때마다 표 검사 스크립트를 돌립니다. 검사가 실패하면 이 명령이 종료 코드 2를 돌려줍니다.\n[강조] 종료 코드 2를 받으면 클로드 코드는 끝내지 못하게 막고, 검사 출력을 클로드에게 보냅니다. 클로드는 그 출력을 보고 다시 고칩니다. 다만 클로드가 도구를 쓰지 않은 채 여덟 번 연속 막히면, 클로드 코드는 훅을 넘기고 끝냅니다.\n[출처] ' + SRC_BP + '·「Automate actions with hooks」·「Hooks reference」, 2026-11-29 확인 · 실습 3 실행 캡처 c3_09~c3_11, 2026-11-29',
-    setup(el) {
-      this.hd = K.headline(el, '검사를 통과해야 끝낼 수 있게 합니다', { x: 120, y: 90, size: 76 });
-      const src = [
-        '{', '  "hooks": {', '    "Stop": [{', '      "hooks": [{', '        "type": "command",',
-        '        "command": "python3 check.py summary.csv >&2 || exit 2"',
-        '      }]', '    }]', '  }', '}',
-      ];
-      const lines = src.map(json);
-      lines[2] = '<span class="ln">' + lines[2].replace('"Stop"', '<span class="stp">"Stop"</span>') + '</span>';
-      lines[5] = '<span class="ln">' + lines[5].replace('exit 2"', '<span class="x2">exit 2</span>"') + '</span>';
-      this.doc = K.doc(el, { x: 120, y: 236, w: 1220, h: 650, name: '.claude/settings.json', nameSize: 30, size: 31, lines });
-      css(this.doc.body, { whiteSpace: 'pre', lineHeight: 1.62 });
-      this.doc.body.classList.add('mono');
-      const x2 = this.doc.body.querySelector('.x2');
-      css(x2, { color: 'var(--fg)', fontWeight: 700 });
-      this.mk = K.marker(x2, { h: 0.66, bottom: -0.04 });
-      const [l2, l5] = this.doc.body.querySelectorAll('.ln');
-      const p2 = K.pos(l2, el), p5 = K.pos(l5, el);
-      const CX = 1400, CW = 400;
-      const card = (y, code, txt) => K.card(el, { x: CX, y, w: CW, pad: 34, r: 28, shadow: 2, bg: '#FFFFFF', html:
-        `<div style="font-size:34px">${monoChip(code, { scale: 1 })}</div><div style="margin-top:16px;font-size:34px;font-weight:700;line-height:1.38;letter-spacing:-0.035em;color:var(--fg)">${txt}</div>` });
-      const y2 = p2.y + p2.h / 2, y5 = p5.y + p5.h / 2;
-      this.cS = card(0, 'Stop', '클로드가 일을<br>끝내려 할 때 실행');
-      this.cX = card(0, 'exit 2', '끝내지 못하게 막고,<br>검사 출력을<br>클로드에게 돌려줌');
-      // Stop 카드는 머리 칩이 Stop 줄 높이에, exit 2 카드는 exit 2 줄 높이에 오게 둔다(겹치면 아래로 민다)
-      const sTop = Math.round(y2 - 60);
-      this.cS.style.top = sTop + 'px';
-      const xTop = Math.max(Math.round(y5 - 60), sTop + this.cS.offsetHeight + 28);
-      this.cX.style.top = xTop + 'px';
-      const sv = K.svg(el);
-      this.lS = K.path(sv, `M${p2.x + p2.w + 26},${y2} L${CX - 14},${y2}`, { stroke: 'var(--fg3)', width: 4, dash: '2 11' });
-      const yX = Math.max(y5, xTop + 60);
-      this.lX = K.path(sv, `M${p5.x + p5.w + 22},${y5} L${CX - 60},${y5} Q${CX - 40},${y5} ${CX - 40},${y5 + 20} L${CX - 40},${yX - 20} Q${CX - 40},${yX} ${CX - 20},${yX} L${CX - 14},${yX}`, { stroke: 'var(--fg3)', width: 4, dash: '2 11' });
-    },
-    render(t, S) {
-      this.hd.render(t, 0.1);
-      this.doc.render(t, 0.4, { each: 0.05 });
-      this.lS.render(t, 1.15, 0.45); K.rise(this.cS, t, 1.35, { from: 0.96, blur: 0, y: 0, x: -24 });
-      this.lX.render(t, 1.55, 0.45); K.rise(this.cX, t, 1.75, { from: 0.96, blur: 0, y: 0, x: -24 });
-      const e = prog(S(1), 0, 0.45, ease.swift);
-      K.dim([...this.doc.rows.filter((_, i) => i !== 5), this.cS, this.lS.el], e, 0.32);
-      this.mk.render(S(1), 0.1);
     },
   });
 

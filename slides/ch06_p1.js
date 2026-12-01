@@ -2,7 +2,7 @@
  * 촬영: node deck/tools/shoot.mjs --unit ch06_p1 --steps all
  *       node deck/tools/shoot.mjs --unit ch06_p1 --match 'c6-ten-agents|c6-two-checks|c6-factcheck|c6-files' --times 0.2,0.6,1.2,1.8,2.5,3,4,30 --steps all */
 (function () {
-  const { prog, ease, lerp, css, h } = DECK;
+  const { prog, ease, css, h } = DECK;
   const CH = '6장 이 강의 자료를 팀으로 만들다';
   const PARTS = ['처음으로 맡기기', '설명을 파일로', '확인 방법 붙이기', '나눠 맡기기', '팀 키우기', '이 강의 자료'];
   const CHK = '2026-11-29 확인';
@@ -12,8 +12,6 @@
   const middle = (n, cy) => { n.style.top = Math.round(cy - n.offsetHeight / 2) + 'px'; return n; };
   // 에이전트 원 표식(글자 앞)
   const dotMark = (sz = 22) => `<span style="flex:none;display:inline-block;width:${sz}px;height:${sz}px;border-radius:50%;background:var(--agent)"></span>`;
-  // K.dim 은 현재 opacity 에 곱한다. 매 프레임 opacity 를 다시 쓰지 않는 요소는 1로 되돌린 뒤 흐리게 한다
-  const fade = (els, e, to) => els.forEach(n => { if (!n) return; const x = n.el || n; x.style.opacity = lerp(1, to, e).toFixed(3); });
   // 취소선: 인라인 블록 글자의 가운데를 가로지르는 선이 왼쪽에서 그어진다(강조 단계). K.marker 와 같은 방식으로 글자 안에 붙인다
   const strike = (n, o = {}) => {
     if (getComputedStyle(n).position === 'static') n.style.position = 'relative';
@@ -87,7 +85,7 @@
       this.ph = K.photo(el, 'assets/gen/c6_ten_agents.webp', { x: 0, y: 480, w: 800, h: 600, r: '0 56px 0 0' });
       const sv = K.svg(el);   // 선은 노드·카드 아래에 깐다
       const G = [['내용', ['조사', '구성', '사실 대조']], ['화면', ['아트 디렉션', '슬라이드 제작', '이미지']], ['소리와 영상', ['사운드', '영상']], ['마지막 확인', ['비평', '통합 검수']]];
-      const JUDGE = ['사실 대조', '비평'];   // 뒤(c6-factcheck~c6-no-edit)에서 다시 볼 판정 담당
+      const JUDGE = ['사실 대조', '비평'];   // 뒤(c6-factcheck·c6-critic)에서 다시 볼 판정 담당
       const CW = 320, XL = 900, XR = 1840 - CW, NX = Math.round((XL + CW + XR) / 2), PAD = 30, RG = 72;
       // 카드를 먼저 만들고 높이를 잰 뒤 줄마다 높이를 맞춘다
       this.rings = [];
@@ -376,38 +374,4 @@
     },
   });
 
-  // 10. doc · 위쪽 두 줄 제목, 흰 문서 카드 두 장을 오른쪽으로 비켜 겹쳐 쌓는다(위 카드가 먼저).
-  //     카드마다 파일 경로, 회색 주석 한 줄, 굵은 disallowedTools 줄. 강조: 두 disallowedTools 줄에 테두리, 나머지는 흐리게
-  DECK.slide({
-    id: 'c6-no-edit', title: '판정하는 두 담당에게는 고치는 도구를 주지 않았습니다', chapter: CH, layout: 'doc', theme: 'white', steps: 1,
-    notes: '사실 대조 담당과 비평 담당의 정의 파일입니다. 두 파일 모두 파일을 고치는 Edit 도구를 뺐습니다. 4장에서 본 「판단하는 쪽에는 고칠 권한을 주지 않는다」를 정의 파일 한 줄로 정한 것입니다.\n[강조] Write와 Bash 같은 다른 도구는 남아 있습니다. 그래서 결과 파일에만 쓰라는 것은 정의에 지침으로 적었습니다. 도구로 막은 것과 지침으로 정한 것이 함께 있습니다.\n[출처] .claude/agents/fact-checker.md, deck-critic.md(lecture-deck-orchestrator SKILL.md 「팀」과 .claude/agents/ 파일 열 개), ' + CHK,
-    setup(el) {
-      this.hd = K.headline(el, '판정하는 두 담당에게는<br>고치는 도구를 주지 않았습니다', { x: 120, y: 72, size: 72, lh: 1.18 });
-      const mk = (x, y, name, cm) => {
-        const d = K.doc(el, { x, y, w: 1560, h: 300, name, nameSize: 32, size: 30, bg: '#FFFFFF', lines: [
-          `<span class="mono" style="color:var(--fg2);letter-spacing:0">${cm}</span>`,
-          `<span class="mono dt" style="display:inline-block;font-size:42px;font-weight:700;color:var(--fg);letter-spacing:0">disallowedTools: Edit, NotebookEdit</span>`,
-        ] });
-        css(d.el.firstChild, { padding: '24px 40px' });
-        css(d.body, { padding: '24px 40px 30px' });
-        css(d.rows[1], { marginTop: '12px' });
-        d.el.style.height = 'auto';
-        return d;
-      };
-      this.A = mk(120, 316, '.claude/agents/fact-checker.md', '# Edit를 뺀다: 검증 담당이 스토리보드를 직접 고치면 누가 무엇을 근거로 바꿨는지 남지 않는다.');
-      this.B = mk(240, 316 + this.A.el.offsetHeight + 40, '.claude/agents/deck-critic.md', '# Edit를 뺀다: 비평 담당이 제작물을 직접 고치면 만든 사람과 판정하는 사람이 섞인다.');
-      this.fA = K.focus(el, { target: this.A.rows[1].querySelector('.dt'), pad: 16, r: 22 });
-      this.fB = K.focus(el, { target: this.B.rows[1].querySelector('.dt'), pad: 16, r: 22 });
-    },
-    render(t, S) {
-      this.hd.render(t, 0.1);
-      this.A.render(t, 0.5, { each: 0.12, y: 40 });
-      this.B.render(t, 1.15, { each: 0.12, y: 40 });
-      const e = prog(S(1), 0, 0.45, ease.swift);
-      fade([this.hd.el, this.A.el.firstChild, this.B.el.firstChild], e, 0.4);
-      K.dim([this.A.rows[0], this.B.rows[0]], e, 0.4);
-      this.fA.render(S(1), 0.05);
-      this.fB.render(S(1), 0.12);
-    },
-  });
 })();
