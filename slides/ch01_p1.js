@@ -33,7 +33,7 @@
   // 3. scene · 이미지 판을 왼쪽에(앞 장 표지의 판이 오른쪽이라 쪽을 바꾼다)
   DECK.slide({
     id: 'c1-folder', title: '연구 폴더 하나를 맡겨 봅니다', chapter: CH, layout: 'scene', theme: 'paper',
-    notes: '여기 대학원생이면 누구나 하나쯤 있는 폴더가 있습니다. 읽은 논문을 정리한 메모 세 개와, 세미나 만족도 설문을 담은 표 하나가 들어 있습니다. 실습 저장소에도 같은 폴더를 넣어 두었습니다. 이 폴더를 클로드 코드에게 처음 맡겨 보겠습니다.',
+    notes: '여기 연구원이라면 누구나 하나쯤 있는 폴더가 있습니다. 읽은 논문을 정리한 메모 세 개와, 세미나 만족도 설문을 담은 표 하나가 들어 있습니다. 실습 저장소에도 같은 폴더를 넣어 두었습니다. 이 폴더를 클로드 코드에게 처음 맡겨 보겠습니다.',
     setup(el) {
       this.sc = K.scene(el, { src: 'assets/gen/c1_folder.webp', side: 'left', ratio: 0.58, pos: '100% 50%', drift: 50,
         head: '연구 폴더 하나를<br><b class="t-human">맡겨 봅니다</b>', headSize: 72, y: 390,

@@ -102,14 +102,14 @@
       const dim = s => `<span style="color:var(--fg2)">${s}</span>`;
       // 창의 아래쪽은 화면 밖으로 이어진다(파일이 더 길다는 뜻). 창 높이를 화면보다 길게 잡는다
       this.doc = K.doc(el, { x: 120, y: 250, w: 1680, h: 900, name: 'CLAUDE.md', nameSize: 56, size: 40, lines: [
-        `<span style="color:var(--fg2);font-weight:700;margin-right:.4em">#</span><span style="color:var(--fg);font-weight:800">서강대 강의 덱</span>`,
+        `<span style="color:var(--fg2);font-weight:700;margin-right:.4em">#</span><span style="color:var(--fg);font-weight:800">KISTI 강의 덱</span>`,
         '',
         `<span style="color:var(--fg)"><b style="font-weight:800">목표:</b> ${dim('…')} <span class="hl" style="white-space:nowrap">청중 다수가 클로드 코드를 처음 보므로</span> 이야기 흐름, 쉬운 우리말, 자주 나오는 생성 이미지, 밝고 친근한 화면으로 만든다 ${dim('…')}</span>`,
         '',
         `<b style="color:var(--fg);font-weight:800">변경 이력</b>`,
         `<div style="display:grid;grid-template-columns:250px 1fr 520px;gap:34px;align-items:start;background:var(--bubble);border-radius:22px;padding:24px 34px;margin-top:12px;font-size:34px;line-height:1.45;color:var(--fg)">` +
           `<span class="mono" style="font-size:32px;font-weight:700">2026-11-29</span>` +
-          `<span>청중 기준을 「클로드 코드를 처음 보는 대학원생·교수」로 바꾸고 ${dim('…')}</span>` +
+          `<span>청중 기준을 「클로드 코드를 처음 보는 연구원」으로 바꾸고 ${dim('…')}</span>` +
           `<span>"이해하기 어렵고 번역투가 많다", ${dim('…')} 피드백</span></div>`,
         dim('…'),
       ] });

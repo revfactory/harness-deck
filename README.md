@@ -1,8 +1,8 @@
 # 하네스 엔지니어링으로 AI 에이전트팀을 설계하고 운영하기 (실습 제외판)
 
-서강대 강의 발표 자료입니다. 실습 1~4와 실습 안내 장을 뺀 183장 판입니다.
+KISTI 강의 발표 자료입니다. 실습 1~4와 실습 안내 장을 뺀 182장 판입니다.
 
-- 발표 화면: https://revfactory.github.io/sogang-univ-harness-deck/
+- 발표 화면: https://revfactory.github.io/harness-deck/
 - 실습 자료: https://github.com/revfactory/harness-lab
 
 ## 조작

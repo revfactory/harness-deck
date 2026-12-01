@@ -1,7 +1,7 @@
 /* 0장 파트 1 · 오늘 따라갈 이야기 (deck/storyboard/ch00.md 「## 파트 ch00_p1」)
  * 이미지: assets/gen/c0_*.png(스타일 프레임과 같은 파일), 발표자 사진 assets/img/speaker.png(지름 640 원형, 모서리 투명).
  * 촬영: node deck/tools/shoot.mjs --unit ch00_p1 --steps all
- *       node deck/tools/shoot.mjs --unit ch00_p1 --match 'c0-route|c0-ready|c0-takeaway' --times 0.2,0.6,1.2,1.8,2.5,3,4,30 --steps all */
+ *       node deck/tools/shoot.mjs --unit ch00_p1 --match 'c0-ready|c0-takeaway' --times 0.2,0.6,1.2,1.8,2.5,3,4,30 --steps all */
 (function () {
   // ───── 실습 저장소(c0-ready) ─────
   // 저장소 주소가 정해지면 이 두 값만 채운다. 둘 다 있어야 셋째 체크 항목 아래 주소 줄과 오른쪽 QR 카드가 나타난다.
@@ -45,16 +45,15 @@
   });
 
   // 2-1. checklist · 목차(사용자 요청 2026-11-30). 왼쪽 열에 「목차」 표지(장 표지의 번호 표지와 같은 모양)와 세 줄 제목,
-  //      오른쪽 가장자리에 닿는 흰 판에 여섯 장과 마무리를 한 줄씩(번호 원 · 장 이름 · 장 표지의 질문 · 시작 쪽).
-  //      시작 쪽은 덱이 시작한 뒤 각 장의 첫 슬라이드(장 영상) 위치에서 센다. 장을 빼거나 넣어도 고칠 필요가 없다(실습 제외 판에서도 맞다)
+  //      오른쪽 가장자리에 닿는 흰 판에 여섯 장과 마무리를 한 줄씩(번호 원 · 장 이름 · 장 표지의 질문). 시작 쪽은 싣지 않는다(사용자 요청 2026-12-01)
   const TOC = [
-    ['1', 'c1-cover', '처음으로 일을 맡기다', '채팅창 AI와 뭐가 다르죠? 제 파일을 함부로 고치면요?'],
-    ['2', 'c2-cover', '같은 설명을 파일에 남기다', '새 대화를 열 때마다 이걸 또 설명해야 하나요?'],
-    ['3', 'c3-cover', '결과를 확인할 방법을 붙이다', '「다 했습니다」라는 말을 믿어도 되나요?'],
-    ['4', 'c4-cover', '일을 나눠 맡기다', '한 대화로 감당이 안 되면 어떻게 하죠?'],
-    ['5', 'c5-cover', '팀을 늘리며 고쳐 가다', '에이전트를 늘리면 계속 좋아지나요?'],
-    ['6', 'c6-cover', '이 강의 자료를 팀으로 만들다', '결과가 마음에 들지 않으면 무엇을 고치나요?'],
-    ['', 'c7-cover', '마무리', '내일 내 폴더에서 무엇부터 할까요?'],
+    ['1', '처음으로 일을 맡기다', '채팅창 AI와 뭐가 다르죠? 제 파일을 함부로 고치면요?'],
+    ['2', '같은 설명을 파일에 남기다', '새 대화를 열 때마다 이걸 또 설명해야 하나요?'],
+    ['3', '결과를 확인할 방법을 붙이다', '「다 했습니다」라는 말을 믿어도 되나요?'],
+    ['4', '일을 나눠 맡기다', '한 대화로 감당이 안 되면 어떻게 하죠?'],
+    ['5', '팀을 늘리며 고쳐 가다', '에이전트를 늘리면 계속 좋아지나요?'],
+    ['6', '이 강의 자료를 팀으로 만들다', '결과가 마음에 들지 않으면 무엇을 고치나요?'],
+    ['', '마무리', '내일 내 폴더에서 무엇부터 할까요?'],
   ];
   DECK.slide({
     id: 'c0-toc', title: '오늘은 이 순서로 이야기합니다', chapter: CH, layout: 'checklist', theme: 'paper',
@@ -70,9 +69,7 @@
       this.hd.el.style.top = (y0 + tagH + GAP) + 'px';
       // 오른쪽 판: 일곱 줄을 같은 높이로 나누고 줄 사이에 가는 선
       const TOP = 84, BOT = 996, RH = (BOT - TOP) / TOC.length;
-      // 장 표지와 같은 장(chapter)에 속한 첫 슬라이드(장 영상이 있으면 장 영상)의 쪽
-      const page = id => { const cov = DECK.slides.find(s => s.id === id); return DECK.slides.findIndex(s => s.chapter === cov.chapter) + 1; };
-      this.rows = TOC.map(([no, id, name, q], i) => {
+      this.rows = TOC.map(([no, name, q], i) => {
         const y = Math.round(TOP + i * RH), hh = Math.round(RH) + 'px';
         const badge = no ? `<span class="num" style="font-size:34px;font-weight:800;line-height:1">${no}</span>` : K.icon('check', { size: 34, color: 'var(--fg)', stroke: 3 });
         const row = K.text(el,
@@ -81,11 +78,9 @@
           `<span style="font-size:44px;font-weight:800;letter-spacing:-0.04em;line-height:1.2;color:var(--fg)">${name}</span>` +
           `<span style="font-size:28px;font-weight:600;letter-spacing:-0.025em;line-height:1.35;color:var(--fg2)">${q}</span></span>`,
           { x: CX, y, style: { display: 'flex', alignItems: 'center', whiteSpace: 'nowrap', height: hh } });
-        const pg = K.text(el, `<span>${page(id)}<span style="font-size:.6em;font-weight:700;margin-left:.12em;color:var(--fg2)">쪽</span></span>`,
-          { x: R - 220, y, w: 220, size: 44, weight: 800, cls: 'num', ls: -0.03, style: { display: 'flex', alignItems: 'center', justifyContent: 'flex-end', height: hh } });
         let rule = null;
         if (i) { rule = h('div', 'rule', el); css(rule, { left: CX + 'px', top: (y - 1) + 'px', width: (R - CX) + 'px', transformOrigin: '0 50%' }); }
-        return { row, pg, rule };
+        return { row, rule };
       });
     },
     render(t) {
@@ -96,7 +91,6 @@
         const st = 0.6 + i * 0.09;
         if (r.rule) r.rule.style.transform = `scaleX(${prog(t, st - 0.05, 0.5, ease.swift).toFixed(4)})`;
         K.rise(r.row, t, st, { y: 18 });
-        K.rise(r.pg, t, st + 0.05, { y: 18 });
       });
     },
   });
@@ -228,55 +222,6 @@
       this.h2 = K.headline(el, '<b class="t-human">일하는 환경</b>에 따라<br>결과가 달라집니다', { x: 120, y: Math.round(top + S * LH), w: 1720, size: S, lh: LH });
     },
     render(t) { this.h1.render(t, 0.1); this.h2.render(t, 0.75); },
-  });
-
-  // 8. timeline · 굵은 축 위에 선 칩 여섯 개. 두 칩 사이 축 위의 점에서 그 사이로 넘어가는 문제가 아래로 매달린다.
-  //    칩 규격(c7-route 와 같게 쓴다): 장 이름 46px 800 --fg 한 줄(줄바꿈 없음), 번호 40px 800 --fg2(.num), 높이 172, 모서리 30, 그림자 2,
-  //    안쪽 여백 좌우 22·위 22·아래 24. 칩 폭은 가장 긴 이름(「강의 만든 팀」)의 실제 폭 + 좌우 여백(약 258px)으로 정하고,
-  //    여섯 칩을 x 96~1824 에 고르게 놓는다(칩 사이 약 37px). 축(--fg3, 굵기 12, 화면 양 끝까지)의 가운데는 칩 아래 끝에서 36px.
-  //    두 칩 사이 축 위에 지름 44 의 → 표식, 그 아래 44px 에 문제 문구(34px --fg2 두 줄, 표식 가운데 정렬)
-  const ROUTE = ['처음 맡기기', '설명 남기기', '확인 붙이기', '나눠 맡기기', '팀 키우기', '강의 만든 팀'];
-  const ROUTE_GAPS = ['같은 설명을<br>매번 친다', '다 했다는 말을<br>믿기 어렵다', '한 대화로는<br>감당이 안 된다', '역할이 늘자<br>실패가 생긴다', '결과가 마음에<br>들지 않는다'];
-  DECK.slide({
-    id: 'c0-route', title: '앞 장에서 푼 것이 다음 장의 문제가 됩니다', chapter: CH, layout: 'timeline', theme: 'paper',
-    notes: '혼자 일을 맡겨 보는 데서 시작합니다. 같은 설명을 매번 치다 보면 파일에 남기게 되고, 다 했다는 말을 믿기 어려우면 확인 방법을 붙입니다. 한 대화로 감당이 안 되면 일을 나눠 맡기고, 역할이 늘며 생기는 실패를 고친 사례를 봅니다. 마지막에는 결과가 마음에 들지 않을 때 무엇을 고쳤는지, 이 강의 자료를 만든 팀으로 돌아오겠습니다. 장마다 앞 장에서 푼 것이 다음 장의 문제가 됩니다.',
-    setup(el) {
-      this.hd = K.headline(el, '앞 장에서 푼 것이<br>다음 장의 문제가 됩니다', { x: 120, y: 100, w: 1680, size: 88 });
-      const PADX = 22, CHH = 172, L = 96, R = 1824, Y = 496, AY = Y + CHH + 36;   // 칩·축·문구 묶음을 제목 아래 공간의 가운데에
-      // 이름 폭을 재서 칩 폭을 정한다(가장 긴 이름이 한 줄에 들어가게)
-      const nameCss = 'font-size:46px;font-weight:800;letter-spacing:-0.04em;line-height:1.2;color:var(--fg);white-space:nowrap';
-      const probe = ROUTE.map(nm => K.text(el, `<span style="${nameCss}">${nm}</span>`, { x: 0, y: 0 }));
-      const nameW = Math.max(...probe.map(p => p.firstChild.offsetWidth));
-      probe.forEach(p => p.remove());
-      const CW = Math.ceil(nameW) + PADX * 2, GAP = (R - L - CW * 6) / 5;
-      const cx = i => Math.round(L + i * (CW + GAP));
-      this.axis = K.bar(el, { x: 0, y: AY - 6, w: 1920, h: 12, r: 6, color: 'var(--fg3)' });
-      this.cards = ROUTE.map((nm, i) => K.card(el, { x: cx(i), y: Y, w: CW, h: CHH, pad: 0, r: 30, shadow: 2, html:
-        `<div class="num" style="position:absolute;left:${PADX}px;top:22px;font-size:40px;font-weight:800;letter-spacing:-0.04em;line-height:1;color:var(--fg2)">${i + 1}</div>` +
-        `<div style="position:absolute;left:${PADX}px;bottom:24px;${nameCss}">${nm}</div>` }));
-      // 칩 사이(축 위)의 넘어가는 표식(→)과 그 아래 문제 문구. 문구는 표식을 가운데로 두 줄
-      this.joints = ROUTE_GAPS.map((txt, i) => {
-        const gx = cx(i) + CW + GAP / 2, D = 44;
-        const dot = K.text(el, K.icon('arrow', { size: 26, color: '#fff', stroke: 3 }), { x: Math.round(gx - D / 2), y: AY - D / 2,
-          style: { width: D + 'px', height: D + 'px', borderRadius: '50%', background: 'var(--fg)', boxShadow: '0 0 0 7px var(--paper, #F7F5F0)', display: 'flex', alignItems: 'center', justifyContent: 'center' } });
-        const tx = K.text(el, txt, { x: Math.round(gx - 160), y: AY + 44, w: 320, align: 'center', size: 34, weight: 600, ls: -0.03, lh: 1.32, color: 'var(--fg2)' });
-        return { dot, tx };
-      });
-      // 축의 앞 끝이 i번째 칩 가운데에 닿는 때 = 그 칩이 올라오는 때(0.55 + 0.3i)가 되게 일정한 빠르기로 긋는다
-      const c0 = cx(0) + CW / 2, c5 = cx(5) + CW / 2, v = (c5 - c0) / 1.5;
-      this.axisT0 = 0.55 - c0 / v; this.axisDur = 1920 / v;
-    },
-    render(t) {
-      this.hd.render(t, 0.1);
-      this.axis.el.style.transform = `scaleX(${prog(t, this.axisT0, this.axisDur, ease.linear).toFixed(4)})`;
-      // 칩 → 그 뒤의 문제 → 다음 칩 순서로 0.15초씩
-      this.cards.forEach((c, i) => K.rise(c, t, 0.55 + i * 0.3, { from: 0.94, blur: 0, y: 36 }));
-      this.joints.forEach((j, i) => {
-        const st = 0.7 + i * 0.3;
-        K.pop(j.dot, t, st);
-        K.rise(j.tx, t, st + 0.05, { y: 18 });
-      });
-    },
   });
 
   // 9. checklist · 왼쪽 열에 제목, 오른쪽 가장자리에 닿는 판에 확인할 세 가지와 대안 한 줄.
